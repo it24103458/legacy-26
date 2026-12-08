@@ -247,7 +247,7 @@ function Ticket({ result, values }) {
         </div>
       </div>
       <div className="ticket__stub">
-        <img src={asset('/brand/legacy-mark.webp')} alt="" />
+        <img src={asset('/brand/legacy-logo2.webp')} alt="" />
         <small>Guest</small>
         <b>{values.preferred_name || values.full_name || 'You'}</b>
         <small>Confirmation code</small>
@@ -356,7 +356,7 @@ export default function Register() {
               <i style={{ transform: `scaleX(${progress})` }} />
             </div>
             <div className="reg__head">
-              <img src={asset('/brand/legacy-mark.webp')} alt="" />
+              <img src={asset('/brand/legacy-logo2.webp')} alt="" />
               <div>
                 <h2>{form.title}</h2>
                 <p>

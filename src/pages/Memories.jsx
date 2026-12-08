@@ -45,7 +45,7 @@ export default function Memories() {
       </section>
 
       <section className="page-end">
-        <img src={asset('/brand/legacy-mark.webp')} alt="" />
+        <img src={asset('/brand/legacy-logo2.webp')} alt="" />
         <h2>
           Last year, they were in these photos. <em>This year, it could be you.</em>
         </h2>

@@ -230,7 +230,7 @@
   color: var(--ink);
 }
 .page-end img {
-  height: 90px;
+  height: 100px; /* trophy + arc (legacy-logo2.webp) */
   width: auto;
 }
 .page-end h2 {

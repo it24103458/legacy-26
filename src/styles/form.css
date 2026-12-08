@@ -55,7 +55,7 @@
   border-bottom: 1px solid rgba(212, 175, 55, 0.20);
 }
 .reg__head img {
-  height: 64px;
+  height: 70px;
   width: auto;
 }
 .reg__head h2 {
@@ -404,7 +404,7 @@
     grid-column: 1 / -1;
   }
   .reg__head img {
-    height: 48px;
+    height: 54px;
   }
   .reg__submit .btn {
     width: 100%;
@@ -478,7 +478,7 @@
   border-left: 2px dashed rgba(239, 223, 174, 0.35);
 }
 .ticket__stub img {
-  height: 70px;
+  height: 76px;
   width: auto;
   margin-bottom: 14px;
 }

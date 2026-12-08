@@ -97,7 +97,7 @@ export default function Awards() {
       )}
 
       <section className="page-end page-end--navy">
-        <img src={asset('/brand/legacy-mark.webp')} alt="" />
+        <img src={asset('/brand/legacy-logo2.webp')} alt="" />
         <Reveal as="h2">
           An award can honour a moment. <em>A legacy honours the journey.</em>
         </Reveal>

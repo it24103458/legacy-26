@@ -94,7 +94,7 @@ export default function People() {
       ))}
 
       <section className="page-end">
-        <img src={asset('/brand/legacy-mark.webp')} alt="" />
+        <img src={asset('/brand/legacy-logo2.webp')} alt="" />
         <Reveal as="h2">
           Some names go on a programme. <em>Others stay in our hearts.</em>
         </Reveal>

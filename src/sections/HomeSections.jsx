@@ -71,7 +71,7 @@ export function Creed() {
     <section className="creed" id="creed" ref={root} aria-label="An award honours a moment. A legacy honours the journey.">
       <div className="creed__stage">
         <div className="creed__marble" aria-hidden="true" />
-        <img className="creed__mark" src={asset('/brand/legacy-mark.webp')} alt="" aria-hidden="true" />
+        <img className="creed__mark" src={asset('/brand/legacy-logo2.webp')} alt="" aria-hidden="true" />
         <p className="creed__dash" aria-hidden="true">
           {Array.from({ length: 8 }, (_, i) => (
             <i key={i} style={{ width: `${[18, 18, 30, 18, 64, 18, 24, 40][i]}px` }} />

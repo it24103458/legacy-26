@@ -73,7 +73,7 @@ export function TransitionProvider({ children }) {
           <i className="pt__edge" />
         </div>
         <div className="pt__crest">
-          <img className="pt__mark" src={asset('/brand/legacy-mark.webp')} alt="" />
+          <img className="pt__mark" src={asset('/brand/legacy-logo2.webp')} alt="" />
           <span className="pt__rule">
             <i />
             <b />

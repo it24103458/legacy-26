@@ -900,7 +900,7 @@ html.is-loading .hd {
 }
 .pt__mark {
   width: auto;
-  height: clamp(54px, 7vh, 76px);
+  height: clamp(60px, 8vh, 84px); /* trophy + arc (legacy-logo2.webp) */
   margin-bottom: 6px;
   filter: drop-shadow(0 8px 24px rgba(212, 175, 55, 0.35));
   opacity: 0;
