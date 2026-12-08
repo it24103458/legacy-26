@@ -91,7 +91,7 @@ export function Creed() {
 }
 
 /* ── Story: serif statement with drifting photos (like the “ask” section) ── */
-const STORY_PHOTOS = pick(3, 15, 27, 49, 59, 33, 76, 20, 6, 11, 24, 38, 46, 64, 70, 82)
+const STORY_PHOTOS = pick(3, 15, 27, 49, 59, 33, 76, 20, 6, 11, 24, 38, 46, 64, 70, 82, 8, 13, 17, 29, 35, 41, 51, 62, 73, 85)
 export function Story() {
   const root = useRef(null)
   useGSAP(
@@ -126,6 +126,17 @@ export function Story() {
     { l: 55, t: 84, w: 9, s: 1.7 },
     { l: 91, t: 12, w: 8, s: 1 },
     { l: 14, t: 66, w: 8, s: 2 },
+    // a further ten, filling the empty pockets (top centre, both sides of the text, the bottom)
+    { l: 21, t: 15, w: 10, s: 1.1 },
+    { l: 74, t: 17, w: 9, s: 1.6 },
+    { l: 12, t: 45, w: 6, s: 0.8 },
+    { l: 81, t: 47, w: 8, s: 1.3 },
+    { l: 36, t: 78, w: 10, s: 1 },
+    { l: 62, t: 95, w: 11, s: 1.4 },
+    { l: 0, t: 18, w: 8, s: 1.8 },
+    { l: 94, t: 35, w: 6, s: 0.7 },
+    { l: 41, t: 11, w: 7, s: 0.9 },
+    { l: 78, t: 97, w: 8, s: 1 },
   ]
   return (
     <section className="story" id="story" ref={root}>
