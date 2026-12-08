@@ -103,7 +103,7 @@ function PhotoField({ field, files, onChange, error }) {
           <span className="ph-drop__icon" aria-hidden="true">
             {busy ? <i className="spin" /> : '✦'}
           </span>
-          <span className="ph-drop__t">{busy ? 'Preparing your photo…' : 'Drop a photo here, or browse'}</span>
+          <span className="ph-drop__t">{busy ? 'Preparing your photo…' : field.dropLabel || 'Drop a photo here, or browse'}</span>
           <span className="ph-drop__s">
             {max > 1 ? `Up to ${max} photos` : 'One photo'} · we’ll resize it for you
           </span>

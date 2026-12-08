@@ -18,6 +18,7 @@
    Photo options:
      maxFiles    how many photos (default 1)
      maxSizeMB   largest allowed upload before compression (default 15)
+     dropLabel   text inside the drop box (default “Drop a photo here, or browse”)
 
    ⚠ PLACEHOLDER FIELDS — replace with the final list from the team.
    ───────────────────────────────────────────────────────────── */
@@ -60,15 +61,23 @@ export const registrationForm = {
       ],
     },
     {
-      title: 'Photos',
+      title: 'Your favourite memory',
       fields: [
         {
-          name: 'photo',
-          label: 'A clear photo of you',
+          name: 'memory_photo',
+          label: 'A photo of your favourite AIESEC memory',
           type: 'photo',
           required: true,
           maxFiles: 1,
-          help: 'A well-lit photo where your face is clearly visible. JPG, PNG or HEIC, up to 15 MB.',
+          dropLabel: 'Drop your favourite memory here, or browse',
+          help:
+            'The moment you’d relive in a heartbeat — a conference, a project, your team, a late night that became a story. Some memories may be shared on the big screen on the night. JPG, PNG or HEIC, up to 15 MB.',
+        },
+        {
+          name: 'memory_story',
+          label: 'What makes it special?',
+          type: 'textarea',
+          placeholder: 'A line or two about the moment — where it was, who was there, and why it stays with you.',
         },
       ],
     },
@@ -79,7 +88,7 @@ export const registrationForm = {
         {
           name: 'consent',
           label:
-            'I agree that AIESEC in SLIIT may store these details and photos to organise Legacy ’26, and may contact me about the event.',
+            'I agree that AIESEC in SLIIT may store these details and my photo to organise Legacy ’26, may show my memory photo at the event, and may contact me about the event.',
           type: 'consent',
           required: true,
         },
