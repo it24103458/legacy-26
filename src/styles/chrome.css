@@ -1167,7 +1167,7 @@ html.is-loading .hd {
   text-align: center;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--ink);
+  color: #fff; /* white like the AIESEC in SLIIT site; only “in” is blue */
 }
 .sf-word em {
   margin: 0 0.14em;
@@ -1220,7 +1220,7 @@ html.is-loading .hd {
   height: 46px;
 }
 .sf-logo--ai img {
-  height: 26px;
+  height: 40px; /* the official file has transparent margins; this shows the logo ~26px tall */
 }
 .sf-logos__rule {
   width: 1px;
@@ -1352,7 +1352,7 @@ html.is-loading .hd {
     height: 38px;
   }
   .sf-logo--ai img {
-    height: 20px;
+    height: 31px;
   }
   .sf-logos__rule {
     height: 34px;

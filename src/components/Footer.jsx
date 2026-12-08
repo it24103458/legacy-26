@@ -145,7 +145,7 @@ export default function Footer() {
           </a>
           <span className="sf-logos__rule" aria-hidden="true" />
           <a className="sf-logo sf-logo--ai" href="https://aiesec.org" target="_blank" rel="noopener noreferrer" aria-label="AIESEC (opens in a new tab)">
-            <img src={asset('/brand/aiesec-blue.png')} alt="" width="1198" height="171" />
+            <img src={asset('/brand/aiesec-logo.png')} alt="" width="1265" height="259" />
           </a>
         </div>
         <p className="sf-logos__note">
