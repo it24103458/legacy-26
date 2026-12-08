@@ -31,7 +31,7 @@ const Aiesec = () => (
 /**
  * Footer — follows the AIESEC in SLIIT site: a curved top edge that settles flat as it scrolls in,
  * a call to action, three numbered link columns, the giant “AIESEC in SLIIT” wordmark, the logos
- * and the credits. Recoloured for Legacy: navy, champagne gold and AIESEC blue (no white).
+ * and the credits, in the Legacy navy and gold. The AIESEC logos are used exactly as supplied.
  */
 export default function Footer() {
   const { credits } = site
@@ -141,11 +141,11 @@ export default function Footer() {
           </TLink>
           <span className="sf-logos__rule" aria-hidden="true" />
           <a className="sf-logo sf-logo--lc" href={site.links.mainSite} target="_blank" rel="noopener noreferrer" aria-label="AIESEC in SLIIT (opens in a new tab)">
-            <img src={asset('/brand/aiesec-sliit.webp')} alt="" width="800" height="236" />
+            <img src={asset('/brand/aiesec-sliit-white.png')} alt="" width="1200" height="354" />
           </a>
           <span className="sf-logos__rule" aria-hidden="true" />
           <a className="sf-logo sf-logo--ai" href="https://aiesec.org" target="_blank" rel="noopener noreferrer" aria-label="AIESEC (opens in a new tab)">
-            <img src={asset('/brand/aiesec.webp')} alt="" width="698" height="147" />
+            <img src={asset('/brand/aiesec-blue.png')} alt="" width="1198" height="171" />
           </a>
         </div>
         <p className="sf-logos__note">
