@@ -81,6 +81,73 @@
   inset: 0;
   background: radial-gradient(ellipse at 50% 40%, rgba(24, 33, 93, 0.1), rgba(10, 15, 51, 0.8) 80%), url('/brand/marble.webp') center / cover;
 }
+/* a stage that matches the logo film: midnight glow, slow light beams, drifting gold dust */
+.ih__stagebg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  background: radial-gradient(ellipse 72% 78% at 50% 42%, #03153d 0%, #010d28 46%, #00061a 100%);
+}
+.ih__beams {
+  position: absolute;
+  inset: -10% -20%;
+  background: linear-gradient(
+    96deg,
+    transparent 14%,
+    rgba(40, 84, 180, 0.08) 19%,
+    transparent 25%,
+    transparent 36%,
+    rgba(40, 84, 180, 0.1) 43%,
+    transparent 49%,
+    transparent 55%,
+    rgba(40, 84, 180, 0.09) 61%,
+    transparent 67%,
+    transparent 76%,
+    rgba(40, 84, 180, 0.07) 82%,
+    transparent 88%
+  );
+  filter: blur(18px);
+  animation: ihBeams 14s ease-in-out infinite alternate;
+}
+@keyframes ihBeams {
+  to {
+    transform: translateX(4%);
+  }
+}
+.ih__dust {
+  position: absolute;
+  inset: -50% 0 0;
+  background-image: radial-gradient(1.6px 1.6px at 12% 22%, rgba(241, 217, 138, 0.85), transparent),
+    radial-gradient(1.2px 1.2px at 38% 64%, rgba(241, 217, 138, 0.7), transparent),
+    radial-gradient(1.8px 1.8px at 66% 36%, rgba(241, 217, 138, 0.8), transparent),
+    radial-gradient(1.1px 1.1px at 84% 78%, rgba(241, 217, 138, 0.6), transparent),
+    radial-gradient(1.4px 1.4px at 52% 12%, rgba(160, 190, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 24% 88%, rgba(160, 190, 255, 0.5), transparent);
+  background-size: 340px 340px;
+  animation: ihDust 38s linear infinite;
+}
+.ih__dust--far {
+  background-size: 210px 210px;
+  opacity: 0.55;
+  animation-duration: 60s;
+}
+@keyframes ihDust {
+  to {
+    transform: translateY(33%);
+  }
+}
+.ih__filmwrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transition: opacity 0.9s;
+}
+/* while the real logo is lifted in front, the film steps back */
+.ih.is-pop .ih__filmwrap {
+  opacity: 0;
+}
 .ih__film {
   position: absolute;
   inset: 0;
@@ -89,6 +156,51 @@
   object-fit: cover;
   opacity: 0;
   visibility: hidden;
+}
+/* tall screens: show the film larger than the screen width, feathered into the stage, so the logo isn't cropped */
+@media (max-aspect-ratio: 1/1) {
+  .ih__film {
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    width: 215vw;
+    max-width: none;
+    height: auto;
+    object-fit: fill;
+    translate: -50% -50%;
+    -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  }
+}
+/* soft shade behind the closing line so it stays readable over the film */
+.ih__scrim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  background: radial-gradient(ellipse 58% 46% at 50% 50%, rgba(2, 6, 24, 0.55), transparent 78%);
+  pointer-events: none;
+}
+
+/* the real logo, laid exactly over the film’s last frame, then lifted forward (above the header) */
+.ih-pop {
+  position: fixed;
+  z-index: 61;
+  max-width: none;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 62%;
+  transition: opacity 0.7s, transform 1.6s var(--ease-expo), filter 1.4s var(--ease-expo);
+  will-change: transform, opacity;
+}
+.ih-pop.is-up {
+  opacity: 1;
+  transform: translateY(-1.5%) scale(1.06);
+  filter: drop-shadow(0 26px 34px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 28px rgba(212, 175, 55, 0.35));
+}
+html.is-locked .ih-pop,
+html.is-loading .ih-pop {
+  opacity: 0 !important;
 }
 .ih__card-copy {
   position: absolute;
@@ -371,6 +483,9 @@
   .story__ph {
     width: calc(var(--w) * 2vw);
     opacity: 0.35;
+  }
+  .story__ph--extra {
+    display: none; /* phones keep the original eight so the text stays clear */
   }
 }
 

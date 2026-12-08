@@ -91,7 +91,7 @@ export function Creed() {
 }
 
 /* ── Story: serif statement with drifting photos (like the “ask” section) ── */
-const STORY_PHOTOS = pick(3, 15, 27, 49, 59, 33, 76, 20)
+const STORY_PHOTOS = pick(3, 15, 27, 49, 59, 33, 76, 20, 6, 11, 24, 38, 46, 64, 70, 82)
 export function Story() {
   const root = useRef(null)
   useGSAP(
@@ -117,12 +117,21 @@ export function Story() {
     { l: 24, t: 80, w: 14, s: 1.6 },
     { l: 44, t: 92, w: 12, s: 0.6 },
     { l: 30, t: 0, w: 10, s: 1.9 },
+    // more photos around the edges, kept clear of the text in the middle (desktop and tablet only)
+    { l: 50, t: 6, w: 11, s: 1.3 },
+    { l: 88, t: 60, w: 10, s: 0.9 },
+    { l: 11, t: 28, w: 9, s: 1.4 },
+    { l: 85, t: 88, w: 12, s: 1.2 },
+    { l: 5, t: 84, w: 13, s: 0.7 },
+    { l: 55, t: 84, w: 9, s: 1.7 },
+    { l: 91, t: 12, w: 8, s: 1 },
+    { l: 14, t: 66, w: 8, s: 2 },
   ]
   return (
     <section className="story" id="story" ref={root}>
       {STORY_PHOTOS.map((p, i) => (
         <figure
-          className="story__ph"
+          className={`story__ph ${i >= 8 ? 'story__ph--extra' : ''}`}
           key={p.id}
           data-speed={spots[i].s}
           style={{ left: `${spots[i].l}%`, top: `${spots[i].t}%`, '--w': spots[i].w, aspectRatio: p.w / p.h }}
