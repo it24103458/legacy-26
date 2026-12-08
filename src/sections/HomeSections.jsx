@@ -8,6 +8,7 @@ import { Reveal, PortraitFrame, Countdown, ScrollWords } from '../components/ui.
 import { people } from '../config/people.js'
 import { site } from '../config/site.js'
 import { asset } from '../lib/asset.js'
+import { focalOf } from '../data/focal.js'
 
 const motionOK = '(prefers-reduced-motion: no-preference)'
 
@@ -115,8 +116,8 @@ export function Story() {
         // each image drifts gently inside its tile; the tiles themselves stay put, so the gaps stay neat
         gsap.fromTo(
           '.story__ph img',
-          { yPercent: (i) => -5 - (i % 3) * 2 },
-          { yPercent: (i) => 5 + (i % 3) * 2, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true } },
+          { yPercent: (i) => -2 - (i % 3) },
+          { yPercent: (i) => 2 + (i % 3), ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true } },
         )
         lightUpWords('.story__t')
       })
@@ -143,7 +144,13 @@ export function Story() {
         </div>
         {WALL.map((p, i) => (
           <figure className={`story__ph ${wallShape(p, i) ? `story__ph--${wallShape(p, i)}` : ''}`} key={p.id} style={{ '--i': i % 16 }} aria-hidden="true">
-            <img src={p.thumb} alt="" loading="lazy" decoding="async" />
+            <img
+              src={p.thumb}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              style={{ '--fx': `${focalOf(p.id)[0]}%`, '--fy': `${focalOf(p.id)[1]}%` }}
+            />
           </figure>
         ))}
       </div>

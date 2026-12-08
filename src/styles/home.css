@@ -320,7 +320,14 @@ html.is-loading .ih-pop {
   padding: 0 0.1em;
 }
 .ih__open-foot {
-  margin: 2em 0 0;
+  /* sits low on the screen, clear of the logo (and its subtitle) in the film behind */
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9vh;
+  text-align: center;
+  text-shadow: 0 2px 12px rgba(2, 6, 24, 0.9);
+  margin: 0;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.3em;
@@ -484,7 +491,10 @@ html.is-loading .ih-pop {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.2); /* headroom for the gentle drift */
+  /* frame each photo on the faces (data/focal.js), and zoom around them so the drift never cuts them off */
+  object-position: var(--fx, 50%) var(--fy, 30%);
+  transform-origin: var(--fx, 50%) var(--fy, 30%);
+  transform: scale(1.1);
   will-change: transform;
 }
 .story__ph--big {
