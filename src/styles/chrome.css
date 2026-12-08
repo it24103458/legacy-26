@@ -165,20 +165,13 @@
     filter: blur(4px);
   }
 }
-/* when the counter finishes, any photo still showing clears away */
-.ld.is-ready .ld__pop {
-  animation: none;
-  opacity: 0;
-  transition: opacity 0.6s;
-}
 
-/* the centre: trophy, the changing word, then the welcome + Enter */
+/* the centre: trophy and the changing word */
 .ld__core {
   position: absolute;
   z-index: 2;
   inset: 0;
   display: grid;
-  grid-template-areas: 'crest' 'msg';
   place-content: center;
   justify-items: center;
   padding: 0 var(--gutter);
@@ -186,15 +179,12 @@
   pointer-events: none;
 }
 .ld__crest {
-  grid-area: crest;
   width: auto;
   height: clamp(64px, 9vh, 96px);
   filter: drop-shadow(0 10px 30px rgba(212, 175, 55, 0.35));
   animation: ldIn 1s var(--ease-expo) 0.2s both;
 }
 .ld__say {
-  grid-area: msg;
-  align-self: start;
   display: grid;
   justify-items: center;
   gap: 0.35em;
@@ -243,88 +233,6 @@
     opacity: 0;
     transform: translateY(10px);
   }
-}
-
-/* welcome + Enter (appears at 100%) */
-.ld__gate {
-  grid-area: msg;
-  align-self: start;
-  display: grid;
-  justify-items: center;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(14px);
-  transition: opacity 0.8s 0.25s, transform 1s var(--ease-expo) 0.25s, visibility 0s 1s;
-}
-.ld.is-ready .ld__say {
-  opacity: 0;
-  transform: translateY(-10px);
-  pointer-events: none;
-}
-.ld.is-ready .ld__gate {
-  opacity: 1;
-  visibility: visible;
-  transform: none;
-  pointer-events: auto;
-  transition: opacity 0.8s 0.25s, transform 1s var(--ease-expo) 0.25s, visibility 0s;
-}
-.ld__welcome {
-  margin: 18px 0 0;
-  font-family: var(--f-display);
-  font-weight: 600;
-  font-size: clamp(40px, 6vw, 96px);
-  line-height: 1;
-  letter-spacing: 0.16em;
-  padding: 0 0.1em 0.08em 0.26em; /* left pad balances the trailing letter-spacing; right pad keeps the italic ’26 inside the gold */
-  text-transform: uppercase;
-  background: var(--gold-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.ld__welcome em {
-  font-family: var(--f-serif);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.ld__invite {
-  max-width: 34ch;
-  margin: 14px 0 0;
-  font-family: var(--f-serif);
-  font-style: italic;
-  font-size: clamp(15px, 1.25vw, 19px);
-  line-height: 1.6;
-  color: var(--muted);
-}
-.ld__btns {
-  display: grid;
-  justify-items: center;
-  gap: 14px;
-  margin-top: 30px;
-}
-.ld__quiet {
-  padding: 8px 6px;
-  border: 0;
-  background: none;
-  color: rgba(239, 223, 174, 0.7);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  cursor: pointer;
-  border-bottom: 1px solid transparent;
-  transition: color 0.3s, border-color 0.3s;
-}
-.ld__quiet:hover,
-.ld__quiet:focus-visible {
-  color: var(--gold-hi);
-  border-bottom-color: rgba(212, 175, 55, 0.6);
-}
-.ld.is-ready .ld__c--bl,
-.ld.is-ready .ld__bar {
-  opacity: 0;
-  transition: opacity 0.6s;
 }
 
 @media (max-width: 700px) {

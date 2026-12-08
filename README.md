@@ -27,7 +27,7 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-Add `?noloader` to the URL to skip the opening loader while you work. The loader plays once per browser tab.
+Add `?noloader` to the URL to skip the opening loader while you work. The loader plays every time the home page loads or is refreshed.
 
 ## Everything you’ll edit
 

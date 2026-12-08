@@ -19,17 +19,15 @@
     />
     <link rel="preload" as="image" href="%BASE_URL%memories/thumbs/legacy25-007.webp" />
     <script>
-      // Decide before first paint whether the opening loader plays (first visit to the homepage, once per tab)
+      // Decide before first paint whether the opening loader plays: every load / refresh of the home page
+      // (add ?noloader to the address to skip it while working on the site)
       (function () {
         var d = document.documentElement
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-        try {
-          var seen = sessionStorage.getItem('legacy-loader') === '1'
-          // the home page — works at the domain root and in a sub-folder (GitHub Pages: /legacy-26/)
-          var base = '%BASE_URL%'
-          var path = location.pathname.replace(/\/?$/, '/')
-          if (path === base && !seen && location.search.indexOf('noloader') < 0) d.classList.add('is-loading')
-        } catch (e) {}
+        // the home page — works at the domain root and in a sub-folder (GitHub Pages: /legacy-26/)
+        var base = '%BASE_URL%'
+        var path = location.pathname.replace(/\/?$/, '/')
+        if (path === base && location.search.indexOf('noloader') < 0) d.classList.add('is-loading')
       })()
     </script>
   </head>

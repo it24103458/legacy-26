@@ -3,9 +3,9 @@ import { asset } from './asset.js'
 /* ─────────────────────────────────────────────────────────────
    The site soundtrack: one looping track at a gentle background
    volume, with smooth fades. Browsers only allow sound after the
-   visitor clicks, taps or presses a key, so it starts from the
-   loader's “Enter with sound” button, or on the first click/tap
-   when the loader doesn't play. The visitor's choice is remembered.
+   visitor clicks, taps or presses a key, so it starts on their
+   first interaction (or straight away if the browser allows it).
+   The small button bottom-left mutes it; the choice is remembered.
    ───────────────────────────────────────────────────────────── */
 
 const KEY = 'legacy-sound' // 'on' | 'off'

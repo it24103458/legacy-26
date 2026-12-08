@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { pick } from '../lib/memories.js'
 import { asset } from '../lib/asset.js'
-import { setEnabled, getSoundState } from '../lib/sound.js'
+import { getSoundState, play } from '../lib/sound.js'
 
 /* The opening loader. Legacy ’25 photos pop up one after another around the screen in fine gold frames and
    drift away, while the gold trophy sits in the middle and the words step through the journey
-   (Courage → … → Legacy). At 100% the photos clear and “Legacy ’26” appears with “Enter with sound” /
-   “Enter without sound” — that click is also what lets the browser start the soundtrack. */
+   (Courage → … → Legacy). At 100% it settles on “Legacy” and lifts away on its own. */
 
 const PHOTOS = pick(7, 31, 12, 53, 22, 66, 40, 2, 74, 45, 59, 18)
 // where each photo pops up: [left %, top %, width vw, tilt°] — desktop, then phones (kept clear of the centre)
@@ -36,9 +35,8 @@ const shouldRun = () => typeof document !== 'undefined' && document.documentElem
 export default function Loader() {
   const [active] = useState(shouldRun)
   const [pct, setPct] = useState(0)
-  const [stage, setStage] = useState('on') // on → ready (Enter) → off → done → gone
+  const [stage, setStage] = useState('on') // on → off → done → gone
   const raf = useRef(0)
-  const enterBtn = useRef(null)
   const timers = useRef([])
 
   useEffect(() => {
@@ -62,7 +60,21 @@ export default function Loader() {
       const v = Math.min(loaded ? 100 : 92, Math.round(eased * 100))
       setPct(v)
       if (v < 100) raf.current = requestAnimationFrame(tick)
-      else timers.current.push(setTimeout(() => setStage('ready'), 450))
+      else finish()
+    }
+    // hold a moment on “Legacy”, then lift the curtain
+    function finish() {
+      timers.current.push(setTimeout(() => setStage('off'), 750))
+      timers.current.push(
+        setTimeout(() => {
+          setStage('done')
+          document.documentElement.classList.remove('is-loading')
+          window.dispatchEvent(new Event('legacy:loaded'))
+          // try to start the soundtrack; if the browser blocks it, it starts on the first click / tap
+          if (getSoundState().enabled) play()
+        }, 1100),
+      )
+      timers.current.push(setTimeout(() => setStage('gone'), 2200))
     }
     raf.current = requestAnimationFrame(tick)
     return () => {
@@ -71,42 +83,13 @@ export default function Loader() {
     }
   }, [active])
 
-  useEffect(() => {
-    if (stage === 'ready') enterBtn.current?.focus({ preventScroll: true })
-  }, [stage])
-
-  const enter = (withSound) => {
-    if (stage !== 'ready') return
-    setEnabled(withSound) // runs inside the click, so the browser allows the soundtrack to start
-    setStage('off')
-    timers.current.push(
-      setTimeout(() => {
-        setStage('done')
-        document.documentElement.classList.remove('is-loading')
-        try {
-          sessionStorage.setItem('legacy-loader', '1')
-        } catch {
-          /* ignore */
-        }
-        window.dispatchEvent(new Event('legacy:loaded'))
-      }, 380),
-    )
-    timers.current.push(setTimeout(() => setStage('gone'), 1500))
-  }
-
   if (!active || stage === 'gone') return null
   const wordIndex = Math.min(WORDS.length - 1, Math.floor((pct / 100) * (WORDS.length - 1) + 0.0001))
   const w = WORDS[pct >= 100 ? WORDS.length - 1 : wordIndex]
-  const soundWasOff = !getSoundState().enabled
 
   return (
-    <div
-      className={`loader ${stage === 'done' ? 'is-done' : ''}`}
-      role={stage === 'ready' ? 'dialog' : undefined}
-      aria-label="Welcome to Legacy ’26"
-      aria-busy={stage === 'on'}
-    >
-      <div className={`ld is-${stage === 'ready' ? 'ready' : stage === 'on' ? 'on' : 'off'}`}>
+    <div className={`loader ${stage === 'done' ? 'is-done' : ''}`} aria-hidden="true">
+      <div className={`ld is-${stage === 'on' ? 'on' : 'off'}`}>
         <div className="ld__marble" aria-hidden="true" />
 
         <div className="ld__pops" aria-hidden="true">
@@ -154,20 +137,6 @@ export default function Loader() {
             <span className={`ld__word ${w.gold ? 'is-gold' : ''}`} key={'w' + w.word}>
               {w.word}
             </span>
-          </div>
-          <div className="ld__gate">
-            <p className="ld__welcome">
-              Legacy <em>’26</em>
-            </p>
-            <p className="ld__invite">An evening of stories, gratitude and gold. Best enjoyed with sound.</p>
-            <div className="ld__btns">
-              <button type="button" ref={enterBtn} className="btn btn--gold ld__enter" onClick={() => enter(true)} tabIndex={stage === 'ready' ? 0 : -1}>
-                Enter with sound <span aria-hidden="true">♪</span>
-              </button>
-              <button type="button" className="ld__quiet" onClick={() => enter(false)} tabIndex={stage === 'ready' ? 0 : -1}>
-                {soundWasOff ? 'Enter quietly' : 'Enter without sound'}
-              </button>
-            </div>
           </div>
         </div>
 

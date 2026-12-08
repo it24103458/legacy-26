@@ -6,8 +6,8 @@ export default function SoundButton() {
   const [s, setS] = useState({ enabled: true, playing: false })
   useEffect(() => subscribe(setS), [])
   useEffect(() => {
-    // when the opening loader doesn't play, start on the first click / tap
-    if (!document.documentElement.classList.contains('is-loading')) armFirstGesture()
+    // browsers only allow sound after the visitor interacts: start on their first click / tap / key press
+    armFirstGesture()
   }, [])
   const on = s.playing
   return (
