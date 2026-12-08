@@ -87,7 +87,7 @@ export default function Nav() {
           </button>
 
           <TLink className="hd__crest" to="/" aria-label="Legacy ’26 home">
-            <img src={asset('/brand/legacy-mark.webp')} alt="" width="22" height="28" />
+            <img src={asset('/brand/legacy-logo2.webp')} alt="" width="36" height="36" />
             <span className="hd__word">
               Legacy <em>’26</em>
             </span>
