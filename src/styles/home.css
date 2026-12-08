@@ -157,13 +157,29 @@
   opacity: 0;
   visibility: hidden;
 }
-/* tall screens: show the film larger than the screen width, feathered into the stage, so the logo isn't cropped */
+/* wide screens: the film sits at a set size in the middle (logo ≈ half the screen height),
+   its edges feathered into the matching stage, instead of filling the whole screen */
+@media (min-aspect-ratio: 1/1) {
+  .ih__film {
+    inset: auto;
+    left: 50%;
+    top: 52%;
+    height: 68vh;
+    width: calc(68vh * 16 / 9);
+    max-width: none;
+    object-fit: fill;
+    translate: -50% -50%;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%);
+  }
+}
+/* tall screens: wider than the screen so the logo reads well, feathered top and bottom */
 @media (max-aspect-ratio: 1/1) {
   .ih__film {
     inset: auto;
     left: 50%;
     top: 50%;
-    width: 215vw;
+    width: 185vw;
     max-width: none;
     height: auto;
     object-fit: fill;
@@ -413,42 +429,79 @@ html.is-loading .ih-pop {
   }
 }
 
-/* ═══════════════ STORY ═══════════════ */
+/* ═══════════════ STORY (photo wall) ═══════════════
+   A grid of mixed-size Legacy ’25 photos with slim navy gaps. The text is a grid item with its own
+   reserved area, so nothing ever sits behind the words. Tiles beyond the last row are clipped. */
 .story {
   position: relative;
-  min-height: 165vh;
-  display: grid;
-  place-items: center;
-  padding: 30vh var(--gutter);
+  padding: var(--wall-gap, 10px);
   overflow: hidden;
 }
+.story__wall {
+  --cols: 10;
+  --rows: 9;
+  --rh: clamp(86px, 12vh, 140px);
+  --gap: clamp(6px, 0.7vw, 12px);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), var(--rh));
+  grid-auto-rows: var(--rh);
+  grid-auto-flow: dense;
+  gap: var(--gap);
+  height: calc(var(--rows) * var(--rh) + (var(--rows) - 1) * var(--gap));
+  overflow: hidden;
+}
+.story__copy {
+  position: relative;
+  z-index: 2;
+  grid-column: 3 / 9;
+  grid-row: 3 / 8; /* 6 × 5 cells in the middle; photos fill the other two-thirds */
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 0 clamp(16px, 2.4vw, 44px);
+  text-align: center;
+  background: var(--bg);
+}
+.story__copy .kicker {
+  justify-content: center;
+}
 .story__ph {
-  position: absolute;
-  width: calc(var(--w) * 1vw);
   margin: 0;
   overflow: hidden;
-  box-shadow: 0 20px 50px rgba(10, 15, 51, 0.16);
-  will-change: transform;
+  border-radius: 2px;
+  background: #141b4a;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 1s ease, transform 1.3s var(--ease-expo);
+  transition-delay: calc(var(--i) * 45ms);
+}
+.story__wall.is-in .story__ph {
+  opacity: 1;
+  transform: none;
 }
 .story__ph img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transform: scale(1.2); /* headroom for the gentle drift */
+  will-change: transform;
 }
-.story__copy {
-  position: relative;
-  z-index: 2;
-  max-width: 860px;
-  text-align: center;
+.story__ph--big {
+  grid-column: span 2;
+  grid-row: span 2;
 }
-.story__copy .kicker {
-  justify-content: center;
+.story__ph--wide {
+  grid-column: span 2;
+}
+.story__ph--tall {
+  grid-row: span 2;
 }
 .story__t {
   margin: 0;
   font-family: var(--f-serif);
   font-weight: 400;
-  font-size: clamp(32px, 4.3vw, 66px);
+  font-size: clamp(28px, min(4vw, 6.4vh), 64px);
   line-height: 1.12;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -460,10 +513,10 @@ html.is-loading .ih-pop {
 }
 .story__p {
   max-width: 640px;
-  margin: 1.6em auto 0;
+  margin: 1.4em auto 0;
   font-family: var(--f-serif);
-  font-size: clamp(16px, 1.25vw, 19px);
-  line-height: 1.7;
+  font-size: clamp(15px, 1.2vw, 19px);
+  line-height: 1.65;
   color: var(--muted);
 }
 .story__p b {
@@ -472,20 +525,58 @@ html.is-loading .ih-pop {
   font-weight: 800;
 }
 .story__sign {
-  margin: 2em 0 0;
+  margin: 1.8em 0 0;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--gold);
 }
-@media (max-width: 700px) {
-  .story__ph {
-    width: calc(var(--w) * 2vw);
-    opacity: 0.35;
+/* tablets */
+@media (max-width: 1099px) {
+  .story__wall {
+    --cols: 6;
+    --rows: 9;
+    --rh: clamp(80px, 11vh, 120px);
   }
-  .story__ph--extra {
-    display: none; /* phones keep the original eight so the text stays clear */
+  .story__copy {
+    grid-column: 2 / 6;
+    grid-row: 3 / 8;
+  }
+}
+/* phones: photos above and below, the text across the full width in between */
+@media (max-width: 699px) {
+  .story {
+    --wall-gap: 6px;
+  }
+  .story__wall {
+    --cols: 4;
+    --rows: 11;
+    --rh: clamp(74px, 22vw, 108px);
+    --gap: 6px;
+  }
+  .story__copy {
+    grid-column: 1 / 5;
+    grid-row: 4 / 9; /* three rows of photos above, three below */
+    padding: 0 14px;
+  }
+  .story__t {
+    font-size: clamp(26px, 7.6vw, 34px);
+  }
+}
+/* narrowest phones: the text wraps more, so give it one more row */
+@media (max-width: 389px) {
+  .story__wall {
+    --rows: 12;
+  }
+  .story__copy {
+    grid-row: 4 / 10;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story__ph {
+    opacity: 1;
+    transform: none;
   }
 }
 

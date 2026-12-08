@@ -93,7 +93,6 @@ export default function Hero() {
           }
           img.classList.toggle('is-up', !!on)
           root.current?.classList.toggle('is-pop', !!on)
-          document.documentElement.classList.toggle('logo-pop', !!on) // the header crest steps aside
         }
         const v0 = video.current
         v0?.addEventListener('timeupdate', updatePop)
@@ -143,7 +142,6 @@ export default function Hero() {
           window.removeEventListener('resize', updatePop)
           pop.current?.classList.remove('is-up')
           root.current?.classList.remove('is-pop')
-          document.documentElement.classList.remove('logo-pop')
         }
       })
       mm.add('(prefers-reduced-motion: reduce)', () => {

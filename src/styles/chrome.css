@@ -368,12 +368,6 @@ html.is-loading .hd {
 .hd.is-solid .hd__crest {
   transform: scale(0.92);
 }
-/* while the big Legacy logo lifts out of the hero film, the small crest steps aside for it */
-html.logo-pop .hd__crest {
-  opacity: 0;
-  transform: scale(0.85);
-  pointer-events: none;
-}
 .hd__crest img {
   width: auto;
   height: 32px;

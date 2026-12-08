@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from '../lib/scroll.js'
-import { pick } from '../lib/memories.js'
+import { pick, memories } from '../lib/memories.js'
 import { TLink } from '../components/Transition.jsx'
 import { AwardsLink } from '../components/Nav.jsx'
 import { Reveal, PortraitFrame, Countdown, ScrollWords } from '../components/ui.jsx'
@@ -90,80 +90,62 @@ export function Creed() {
   )
 }
 
-/* ── Story: serif statement with drifting photos (like the “ask” section) ── */
-const STORY_PHOTOS = pick(3, 15, 27, 49, 59, 33, 76, 20, 6, 11, 24, 38, 46, 64, 70, 82, 8, 13, 17, 29, 35, 41, 51, 62, 73, 85)
+/* ── Story: the statement inside a dense wall of Legacy ’25 photos ──
+   A CSS grid of mixed-size tiles fills the section; the text has its own reserved area in the middle
+   (plain navy, nothing behind the words). Extra tiles that don't fit are simply clipped at the bottom. */
+const WALL = Array.from({ length: memories.length }, (_, k) => memories[(k * 7 + 3) % memories.length]).slice(0, 60)
+const wallShape = (p, i) => {
+  if (i % 7 === 0) return 'big' // 2 × 2
+  if (p.h > p.w && i % 3 === 0) return 'tall' // 1 × 2
+  if (p.w > p.h && i % 4 === 1) return 'wide' // 2 × 1
+  return ''
+}
 export function Story() {
   const root = useRef(null)
+  const [inView, setInView] = useState(false)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setInView(true), io.disconnect()), { rootMargin: '0px 0px -15% 0px' })
+    io.observe(root.current)
+    return () => io.disconnect()
+  }, [])
   useGSAP(
     () => {
       const mm = gsap.matchMedia()
       mm.add(motionOK, () => {
-        gsap.utils.toArray('.story__ph').forEach((el) => {
-          const s = parseFloat(el.dataset.speed)
-          gsap.fromTo(el, { yPercent: 25 * s }, { yPercent: -35 * s, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true } })
-        })
+        // each image drifts gently inside its tile; the tiles themselves stay put, so the gaps stay neat
+        gsap.fromTo(
+          '.story__ph img',
+          { yPercent: (i) => -5 - (i % 3) * 2 },
+          { yPercent: (i) => 5 + (i % 3) * 2, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true } },
+        )
         lightUpWords('.story__t')
       })
       return () => mm.revert()
     },
     { scope: root },
   )
-  const spots = [
-    { l: 4, t: 4, w: 22, s: 1.2 },
-    { l: 70, t: 2, w: 15, s: 0.7 },
-    { l: 82, t: 30, w: 14, s: 1.5 },
-    { l: 2, t: 52, w: 16, s: 0.8 },
-    { l: 66, t: 70, w: 23, s: 1.1 },
-    { l: 24, t: 80, w: 14, s: 1.6 },
-    { l: 44, t: 92, w: 12, s: 0.6 },
-    { l: 30, t: 0, w: 10, s: 1.9 },
-    // more photos around the edges, kept clear of the text in the middle (desktop and tablet only)
-    { l: 50, t: 6, w: 11, s: 1.3 },
-    { l: 88, t: 60, w: 10, s: 0.9 },
-    { l: 11, t: 28, w: 9, s: 1.4 },
-    { l: 85, t: 88, w: 12, s: 1.2 },
-    { l: 5, t: 84, w: 13, s: 0.7 },
-    { l: 55, t: 84, w: 9, s: 1.7 },
-    { l: 91, t: 12, w: 8, s: 1 },
-    { l: 14, t: 66, w: 8, s: 2 },
-    // a further ten, filling the empty pockets (top centre, both sides of the text, the bottom)
-    { l: 21, t: 15, w: 10, s: 1.1 },
-    { l: 74, t: 17, w: 9, s: 1.6 },
-    { l: 12, t: 45, w: 6, s: 0.8 },
-    { l: 81, t: 47, w: 8, s: 1.3 },
-    { l: 36, t: 78, w: 10, s: 1 },
-    { l: 62, t: 95, w: 11, s: 1.4 },
-    { l: 0, t: 18, w: 8, s: 1.8 },
-    { l: 94, t: 35, w: 6, s: 0.7 },
-    { l: 41, t: 11, w: 7, s: 0.9 },
-    { l: 78, t: 97, w: 8, s: 1 },
-  ]
   return (
     <section className="story" id="story" ref={root}>
-      {STORY_PHOTOS.map((p, i) => (
-        <figure
-          className={`story__ph ${i >= 8 ? 'story__ph--extra' : ''}`}
-          key={p.id}
-          data-speed={spots[i].s}
-          style={{ left: `${spots[i].l}%`, top: `${spots[i].t}%`, '--w': spots[i].w, aspectRatio: p.w / p.h }}
-          aria-hidden="true"
-        >
-          <img src={p.thumb} alt="" loading="lazy" />
-        </figure>
-      ))}
-      <div className="story__copy">
-        <Reveal as="p" className="kicker">
-          What is Legacy?
-        </Reveal>
-        <ScrollWords className="story__t" lead="An award can honour a moment." em="A legacy honours everything it took to get there." />
-        <Reveal as="p" className="story__p" delay={160}>
-          Legacy ’26 is <b>AIESEC in SLIIT</b>’s award ceremony — a celebration of the people, growth and impact behind every
-          achievement. A night to look back with gratitude, recognise the journeys that shaped us, and make room for everything
-          still to come.
-        </Reveal>
-        <Reveal as="p" className="story__sign" delay={240}>
-          For every story that deserves to be seen.
-        </Reveal>
+      <div className={`story__wall ${inView ? 'is-in' : ''}`}>
+        <div className="story__copy">
+          <Reveal as="p" className="kicker">
+            What is Legacy?
+          </Reveal>
+          <ScrollWords className="story__t" lead="An award can honour a moment." em="A legacy honours everything it took to get there." />
+          <Reveal as="p" className="story__p" delay={160}>
+            Legacy ’26 is <b>AIESEC in SLIIT</b>’s award ceremony — a celebration of the people, growth and impact behind every
+            achievement. A night to look back with gratitude, recognise the journeys that shaped us, and make room for everything
+            still to come.
+          </Reveal>
+          <Reveal as="p" className="story__sign" delay={240}>
+            For every story that deserves to be seen.
+          </Reveal>
+        </div>
+        {WALL.map((p, i) => (
+          <figure className={`story__ph ${wallShape(p, i) ? `story__ph--${wallShape(p, i)}` : ''}`} key={p.id} style={{ '--i': i % 16 }} aria-hidden="true">
+            <img src={p.thumb} alt="" loading="lazy" decoding="async" />
+          </figure>
+        ))}
       </div>
     </section>
   )
