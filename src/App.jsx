@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router-dom'
 import Loader from './components/Loader.jsx'
 import Nav from './components/Nav.jsx'
 import Footer from './components/Footer.jsx'
+import SoundButton from './components/SoundButton.jsx'
 import { TransitionProvider } from './components/Transition.jsx'
 import { startSmoothScroll, ScrollTrigger } from './lib/scroll.js'
 import Home from './pages/Home.jsx'
@@ -49,6 +50,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      <SoundButton />
     </TransitionProvider>
   )
 }

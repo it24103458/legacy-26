@@ -25,7 +25,10 @@
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
         try {
           var seen = sessionStorage.getItem('legacy-loader') === '1'
-          if (location.pathname === '/' && !seen && location.search.indexOf('noloader') < 0) d.classList.add('is-loading')
+          // the home page — works at the domain root and in a sub-folder (GitHub Pages: /legacy-26/)
+          var base = '%BASE_URL%'
+          var path = location.pathname.replace(/\/?$/, '/')
+          if (path === base && !seen && location.search.indexOf('noloader') < 0) d.classList.add('is-loading')
         } catch (e) {}
       })()
     </script>
