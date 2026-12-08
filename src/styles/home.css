@@ -79,7 +79,13 @@
 .ih__marble {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 40%, rgba(24, 33, 93, 0.1), rgba(10, 15, 51, 0.8) 80%), url('/brand/marble.webp') center / cover;
+  /* navy-and-gold silk (the hero card and the screen it opens into); a soft navy shade keeps the gold title readable */
+  background: radial-gradient(ellipse at 50% 40%, rgba(10, 15, 51, 0.2), rgba(6, 10, 38, 0.72) 82%), url('/brand/silk-wide.webp') center / cover;
+}
+@media (max-aspect-ratio: 1/1) {
+  .ih__marble {
+    background-image: radial-gradient(ellipse at 50% 40%, rgba(10, 15, 51, 0.2), rgba(6, 10, 38, 0.72) 82%), url('/brand/silk-tall.webp');
+  }
 }
 /* a stage that matches the logo film: midnight glow, slow light beams, drifting gold dust */
 .ih__stagebg {
@@ -156,6 +162,10 @@
   object-fit: cover;
   opacity: 0;
   visibility: hidden;
+  /* "screen" drops the film's own dark background (and its round vignette) into the stage behind it,
+     so only the gold logo shows — no darker circle or curved edge around it */
+  mix-blend-mode: screen;
+  filter: contrast(1.2) brightness(1.04); /* deepen the film's navy to near-black so it adds nothing */
 }
 /* wide screens: the film sits at a set size in the middle (logo ≈ half the screen height),
    its edges feathered into the matching stage, instead of filling the whole screen */
