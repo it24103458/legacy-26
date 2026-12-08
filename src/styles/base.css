@@ -17,6 +17,7 @@
   --body: #d5c493;
   --muted: #ad9f78;
   --line: rgba(212, 175, 55, 0.22);
+  --aiesec-blue: #037ef3; /* AIESEC brand blue, used for the “in” of AIESEC in SLIIT */
 
   --gold-grad: linear-gradient(100deg, #af8951 0%, #d4af37 28%, #f6e2a0 50%, #d4af37 72%, #af8951 100%);
 
