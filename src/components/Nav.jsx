@@ -13,12 +13,6 @@ export const NAV_ITEMS = [
   { to: '/register', label: 'Register', k: 'V', note: 'Reserve your place' },
 ]
 
-export const Squiggle = () => (
-  <svg className="nav__squiggle" viewBox="0 0 60 12" preserveAspectRatio="none" aria-hidden="true">
-    <path pathLength="1" d="M2,7 C8,2 14,11 20,6 S32,2 38,7 S52,10 58,5" />
-  </svg>
-)
-
 /** Opens the Google Form when it’s configured, otherwise goes to the Awards page. */
 export function AwardsLink({ className, children }) {
   if (site.links.awardsForm)
@@ -34,14 +28,21 @@ export function AwardsLink({ className, children }) {
   )
 }
 
+const LEFT = NAV_ITEMS.slice(0, 4) // The Story · The People · Memories · Awards
+
+/**
+ * Header — a slim gala bar: links on the left, the Legacy crest in the centre, Apply + Register on the right.
+ * On phones and tablets: Menu on the left, crest in the centre, Register on the right; the menu opens
+ * a full-screen sheet. The bar always stays on screen.
+ */
 export default function Nav() {
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [solid, setSolid] = useState(false)
 
-  // The bar always stays on screen (Register + Menu must stay reachable while scrolling).
   useEffect(() => {
     const onScroll = () => setSolid(window.scrollY > 40)
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -56,76 +57,83 @@ export default function Nav() {
 
   return (
     <>
-      <nav className={`nav ${solid ? 'is-solid' : ''}`} aria-label="Main">
-        <TLink className="nav__box nav__home" to="/" aria-label="Legacy ’26 home">
-          <img src={asset('/brand/legacy-mark.webp')} alt="" width="22" height="28" />
-          <span className="nav__word">
-            Legacy <em>’26</em>
-          </span>
-        </TLink>
+      <header className={`hd ${solid ? 'is-solid' : ''} ${open ? 'is-open' : ''}`}>
+        <div className="hd__bar">
+          <nav className="hd__links" aria-label="Main">
+            {LEFT.map((item) => (
+              <TLink
+                key={item.to}
+                to={item.to}
+                className={`hd__link ${pathname === item.to ? 'is-current' : ''}`}
+                aria-current={pathname === item.to ? 'page' : undefined}
+              >
+                {item.label}
+              </TLink>
+            ))}
+          </nav>
 
-        <div className="nav__box nav__links">
-          {NAV_ITEMS.map((item) => (
-            <TLink key={item.to} to={item.to} className={`nav__link ${pathname === item.to ? 'is-current' : ''}`}>
-              {item.label}
-              <Squiggle />
-            </TLink>
-          ))}
-        </div>
-
-        <div className="nav__end">
-          <AwardsLink className="nav__box nav__cta nav__cta--awards">
-            <span className="nav__dot" aria-hidden="true" />
-            Apply for awards
-            <Squiggle />
-          </AwardsLink>
-          <TLink to="/register" className="nav__box nav__cta nav__cta--register">
-            Register <span aria-hidden="true">↗</span>
-          </TLink>
           <button
             type="button"
-            className="nav__box nav__menu-btn"
+            className="hd__menu"
             aria-expanded={open}
-            aria-controls="nav-sheet"
+            aria-controls="menu-sheet"
             onClick={() => setOpen((o) => !o)}
           >
-            {open ? 'Close' : 'Menu'}
-            <span className={`nav__burger ${open ? 'is-x' : ''}`} aria-hidden="true">
+            <span className={`hd__lines ${open ? 'is-x' : ''}`} aria-hidden="true">
               <i />
               <i />
             </span>
+            <span className="hd__menu-t">{open ? 'Close' : 'Menu'}</span>
           </button>
-        </div>
-      </nav>
 
-      <div className={`nav__sheet ${open ? 'is-open' : ''}`} id="nav-sheet" aria-hidden={!open}>
-        <div className="nav__sheet-inner">
-          <p className="nav__sheet-t">Legacy ’26</p>
+          <TLink className="hd__crest" to="/" aria-label="Legacy ’26 home">
+            <img src={asset('/brand/legacy-mark.webp')} alt="" width="22" height="28" />
+            <span className="hd__word">
+              Legacy <em>’26</em>
+            </span>
+          </TLink>
+
+          <div className="hd__end">
+            <AwardsLink className="hd__link hd__apply">
+              <span className="nav__dot" aria-hidden="true" />
+              Apply for awards
+            </AwardsLink>
+            <TLink to="/register" className="hd__cta">
+              <span>Register</span>
+            </TLink>
+          </div>
+        </div>
+        <span className="hd__rule" aria-hidden="true" />
+      </header>
+
+      <div className={`ms ${open ? 'is-open' : ''}`} id="menu-sheet" aria-hidden={!open} data-lenis-prevent>
+        <div className="ms__bg" aria-hidden="true" />
+        <nav className="ms__list" aria-label="Menu">
           {NAV_ITEMS.map((item, i) => (
-            <TLink key={item.to} to={item.to} className="nav__item" style={{ '--i': i }} tabIndex={open ? 0 : -1}>
-              <span className="nav__item-k" aria-hidden="true">
+            <TLink
+              key={item.to}
+              to={item.to}
+              className={`ms__item ${pathname === item.to ? 'is-current' : ''}`}
+              style={{ '--i': i }}
+              tabIndex={open ? 0 : -1}
+            >
+              <span className="ms__k" aria-hidden="true">
                 {item.k}
               </span>
-              <span className="nav__item-t">{item.label}</span>
-              <span className="nav__item-n">{item.note}</span>
-              <span className="nav__item-a" aria-hidden="true">
-                →
+              <span className="ms__mask">
+                <span className="ms__t">{item.label}</span>
               </span>
+              <span className="ms__n">{item.note}</span>
             </TLink>
           ))}
-          <AwardsLink className="nav__sheet-cta">
-            <span className="nav__dot" aria-hidden="true" /> Apply for an award ↗
+        </nav>
+        <div className="ms__foot" style={{ '--i': NAV_ITEMS.length }}>
+          <AwardsLink className="ms__apply">
+            <span className="nav__dot" aria-hidden="true" /> Apply for an award
           </AwardsLink>
-          <p className="nav__sheet-foot">AIESEC in SLIIT · Award Ceremony 2026</p>
+          <p>AIESEC in SLIIT · Award Ceremony 2026</p>
         </div>
       </div>
-      <button
-        type="button"
-        className={`nav__scrim ${open ? 'is-open' : ''}`}
-        aria-label="Close menu"
-        tabIndex={-1}
-        onClick={() => setOpen(false)}
-      />
     </>
   )
 }
