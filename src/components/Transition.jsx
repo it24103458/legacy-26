@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useRef, useState } from 'react'
 import { useHref, useLocation, useNavigate } from 'react-router-dom'
 import { scrollToTop, scrollToEl, reducedMotion, ScrollTrigger } from '../lib/scroll.js'
+import { asset } from '../lib/asset.js'
 
 const TransitionCtx = createContext({ go: () => {} })
 export const useTransitionNav = () => useContext(TransitionCtx)
@@ -13,11 +14,14 @@ export const ROUTE_LABELS = {
   '/register': 'Register',
 }
 
-const COVER_MS = 820
-const HOLD_MS = 260
-const REVEAL_MS = 900
+const COVER_MS = 900 // curtains close
+const HOLD_MS = 480 // the crest with the page name settles
+const REVEAL_MS = 1250 // crest fades, curtains part
 
-/** A thick gold stroke scribbles across the screen, the next page’s name appears, then it lifts away. */
+/**
+ * Page transition — two marble curtains with gold edges close from the sides, a crest
+ * (Legacy mark, gold rules, the next page’s name) appears between them, then they part.
+ */
 export function TransitionProvider({ children }) {
   const navigate = useNavigate()
   const location = useLocation()
@@ -62,18 +66,27 @@ export function TransitionProvider({ children }) {
     <TransitionCtx.Provider value={{ go, phase: state.phase }}>
       {children}
       <div className={`pt pt--${state.phase}`} aria-hidden="true">
-        <svg className="pt__svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
-          <path
-            className="pt__stroke"
-            pathLength="1"
-            d="M-80,140 C180,40 380,260 620,120 S980,60 1080,180 C820,330 420,240 120,380 S-60,520 260,520 S820,420 1080,560 C760,700 380,610 60,740 S-40,900 300,900 S860,820 1080,960"
-          />
-        </svg>
-        <div className="pt__fill" />
-        <p className="pt__name">
+        <div className="pt__panel pt__panel--l">
+          <i className="pt__edge" />
+        </div>
+        <div className="pt__panel pt__panel--r">
+          <i className="pt__edge" />
+        </div>
+        <div className="pt__crest">
+          <img className="pt__mark" src={asset('/brand/legacy-mark.webp')} alt="" />
+          <span className="pt__rule">
+            <i />
+            <b />
+            <i />
+          </span>
           <span className="pt__kicker">Legacy ’26</span>
           <span className="pt__word">{state.label}</span>
-        </p>
+          <span className="pt__rule pt__rule--b">
+            <i />
+            <b />
+            <i />
+          </span>
+        </div>
       </div>
     </TransitionCtx.Provider>
   )
