@@ -1,0 +1,92 @@
+/* ═══════════════ PHONES & TOUCH ═══════════════
+   Loaded last, so these override the desktop-first rules in the other files.
+   Every page was checked at 360 × 740 and 375 × 812: nothing runs off the screen,
+   tap targets are at least ~44 px, and no text is smaller than 10.5 px. */
+
+/* Gold tap flash instead of the default grey box on iOS / Android */
+a,
+button,
+label {
+  -webkit-tap-highlight-color: rgba(212, 175, 55, 0.18);
+}
+
+@media (max-width: 600px) {
+  /* Big display headings: their minimum sizes were fixed in px, which overflowed
+     small phones (iPhone SE, compact Androids). Scale with the screen instead. */
+  .ways__big {
+    font-size: min(44px, 9.8vw);
+  }
+  .creed__set {
+    padding: 0 7vw;
+    font-size: min(48px, 12.4vw);
+  }
+  .rl__t {
+    font-size: min(46px, 12.6vw);
+  }
+
+  /* Small uppercase labels: readable on a phone */
+  .ih__kicker,
+  .ih__more,
+  .ih__hint,
+  .way__visit,
+  .way__sub,
+  .strip__when small {
+    font-size: 11px;
+  }
+  .mem__role {
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+  }
+  .cd__u small {
+    font-size: 10.5px !important;
+  }
+
+  /* Buttons may wrap onto two lines rather than push the page wider than the screen
+     (e.g. "Applications opening soon" on a 320 px phone) */
+  .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+    justify-content: center;
+  }
+  .page-end > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* "Discover the story" is a thin text link — give it a full-size touch area
+     without changing how it looks */
+  .ih__more {
+    position: relative;
+  }
+  .ih__more::after {
+    content: '';
+    position: absolute;
+    inset: -14px -12px;
+  }
+}
+
+/* Smallest phones (iPhone SE 1st gen, compact Androids) */
+@media (max-width: 380px) {
+  .btn {
+    gap: 10px;
+    padding: 16px 20px 15px;
+    letter-spacing: 0.12em;
+  }
+}
+
+/* Touch screens (no mouse hover) */
+@media (hover: none) {
+  /* iOS Safari can't do fixed backgrounds — it blows the image up and blurs it */
+  .cel__marble {
+    background-attachment: scroll;
+  }
+  /* Photo numbers in the Memories grid normally appear on hover; show them on touch */
+  .mz::after {
+    opacity: 0.7;
+  }
+  .mz__n {
+    opacity: 1;
+    transform: none;
+  }
+}

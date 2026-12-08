@@ -7,6 +7,7 @@ import './styles/chrome.css'
 import './styles/home.css'
 import './styles/pages.css'
 import './styles/form.css'
+import './styles/mobile.css'
 
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
 
