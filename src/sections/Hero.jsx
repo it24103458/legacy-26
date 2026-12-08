@@ -89,7 +89,7 @@ export default function Hero() {
   )
 
   return (
-    <section className={`ih ${ready ? 'is-in' : ''}`} ref={root} aria-label="Welcome to Legacy ’26">
+    <section className={`ih ${ready ? 'is-in' : ''}`} id="welcome" ref={root} aria-label="Welcome to Legacy ’26">
       <div className="ih__stage">
         <div className="ih__grid" aria-hidden="true">
           {cols.map((col, ci) => (

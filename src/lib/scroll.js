@@ -12,7 +12,8 @@ let lenis = null
 
 export function startSmoothScroll() {
   if (lenis || reducedMotion()) return lenis
-  lenis = new Lenis({ duration: 1.15, easing: (t) => 1 - Math.pow(1 - t, 4), smoothWheel: true })
+  // a long, soft expo glide — scrolling feels unhurried
+  lenis = new Lenis({ duration: 1.35, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true })
   lenis.on('scroll', ScrollTrigger.update)
   gsap.ticker.add((time) => lenis && lenis.raf(time * 1000))
   gsap.ticker.lagSmoothing(0)

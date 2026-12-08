@@ -150,3 +150,25 @@ export const eventDateText = () => {
   const d = new Date(site.event.date)
   return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 }
+
+/**
+ * A statement that lights up word by word as you scroll past it (animated in the section's useGSAP
+ * via the `.scw` spans). `lead` is set in the normal style, `em` in gold italic.
+ */
+export function ScrollWords({ as: Tag = 'h2', lead = '', em = '', className = '', ...rest }) {
+  const words = (s, k) =>
+    s
+      .split(' ')
+      .filter(Boolean)
+      .map((w, i) => (
+        <span className="scw" key={k + i}>
+          {w}{' '}
+        </span>
+      ))
+  return (
+    <Tag className={`sct ${className}`} aria-label={`${lead} ${em}`.trim()} {...rest}>
+      <span aria-hidden="true">{words(lead, 'l')}</span>
+      {em && <em aria-hidden="true">{words(em, 'e')}</em>}
+    </Tag>
+  )
+}

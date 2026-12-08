@@ -4,12 +4,22 @@ import { gsap } from '../lib/scroll.js'
 import { pick } from '../lib/memories.js'
 import { TLink } from '../components/Transition.jsx'
 import { AwardsLink } from '../components/Nav.jsx'
-import { Reveal, PortraitFrame, Countdown } from '../components/ui.jsx'
+import { Reveal, PortraitFrame, Countdown, ScrollWords } from '../components/ui.jsx'
 import { people } from '../config/people.js'
 import { site } from '../config/site.js'
 import { asset } from '../lib/asset.js'
 
 const motionOK = '(prefers-reduced-motion: no-preference)'
+
+/** Words of a <ScrollWords> statement brighten one after another as it moves up the screen. */
+const lightUpWords = (selector) =>
+  gsap.utils.toArray(selector).forEach((el) => {
+    gsap.fromTo(
+      el.querySelectorAll('.scw'),
+      { opacity: 0.14 },
+      { opacity: 1, stagger: 0.08, ease: 'none', scrollTrigger: { trigger: el, start: 'top 82%', end: 'bottom 48%', scrub: 0.6 } },
+    )
+  })
 
 /* ── Marquee ─────────────────────────────────────────────── */
 export function Marquee() {
@@ -40,23 +50,29 @@ export function Creed() {
       const mm = gsap.matchMedia()
       mm.add(motionOK, () => {
         const tl = gsap.timeline({
-          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.7 },
+          scrollTrigger: { trigger: root.current, start: 'top 35%', end: 'bottom bottom', scrub: 0.9 },
         })
         const a = gsap.utils.toArray('.creed__set--a .creed__l')
         const b = gsap.utils.toArray('.creed__set--b .creed__l')
-        tl.fromTo('.creed__dash i', { scaleX: 0 }, { scaleX: 1, stagger: 0.02, duration: 0.15 }, 0)
-        a.forEach((el, i) => tl.fromTo(el, { xPercent: i % 2 ? 70 : -70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 0.22, ease: 'power3.out' }, 0.02 + i * 0.06))
-        a.forEach((el, i) => tl.to(el, { xPercent: i % 2 ? -60 : 60, autoAlpha: 0, duration: 0.16, ease: 'power2.in' }, 0.48 + i * 0.03))
-        b.forEach((el, i) => tl.fromTo(el, { xPercent: i % 2 ? -70 : 70, autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, duration: 0.22, ease: 'power3.out' }, 0.58 + i * 0.06))
-        tl.to('.creed__mark', { rotate: 30, scale: 1.15, duration: 1, ease: 'none' }, 0)
+        gsap.set(b, { yPercent: 115 })
+        tl.fromTo('.creed__dash i', { scaleX: 0 }, { scaleX: 1, stagger: 0.02, duration: 0.15, ease: 'power2.out' }, 0)
+        // first sentence rises into place line by line…
+        tl.fromTo(a, { yPercent: 115 }, { yPercent: 0, stagger: 0.06, duration: 0.22, ease: 'power3.out' }, 0.04)
+        // …then rolls up and out, and the second rises in its place
+        tl.to(a, { yPercent: -115, stagger: 0.04, duration: 0.16, ease: 'power2.in' }, 0.5)
+        tl.to(b, { yPercent: 0, stagger: 0.06, duration: 0.22, ease: 'power3.out' }, 0.64)
+        tl.to('.creed__dash i', { scaleX: 0, transformOrigin: 'right', stagger: 0.02, duration: 0.12, ease: 'power2.in' }, 0.52)
+        tl.to('.creed__dash i', { scaleX: 1, transformOrigin: 'left', stagger: 0.02, duration: 0.12, ease: 'power2.out' }, 0.66)
+        tl.fromTo('.creed__mark', { rotate: -6, scale: 1 }, { rotate: 10, scale: 1.1, duration: 1, ease: 'none' }, 0)
+        tl.fromTo('.creed__marble', { scale: 1.14 }, { scale: 1, duration: 1, ease: 'none' }, 0)
       })
       return () => mm.revert()
     },
     { scope: root },
   )
   return (
-    <section className="creed" ref={root} aria-label="An award honours a moment. A legacy honours the journey.">
-      <div className="creed__stage">
+    <section className="creed" id="creed" ref={root} aria-label="An award honours a moment. A legacy honours the journey.">
+      <div className="creed__stage" data-frame data-recede>
         <div className="creed__marble" aria-hidden="true" />
         <img className="creed__mark" src={asset('/brand/legacy-mark.webp')} alt="" aria-hidden="true" />
         <p className="creed__dash" aria-hidden="true">
@@ -67,8 +83,8 @@ export function Creed() {
         {CREED.map((set, si) => (
           <p className={`creed__set creed__set--${si ? 'b' : 'a'}`} key={si} aria-hidden="true">
             {set.map((w, i) => (
-              <span className={`creed__l creed__l--${i}`} key={i}>
-                {w}
+              <span className={`creed__mask creed__mask--${i}`} key={i}>
+                <span className={`creed__l creed__l--${i}`}>{w}</span>
               </span>
             ))}
           </p>
@@ -89,7 +105,11 @@ export function Story() {
         gsap.utils.toArray('.story__ph').forEach((el) => {
           const s = parseFloat(el.dataset.speed)
           gsap.fromTo(el, { yPercent: 40 * s }, { yPercent: -60 * s, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true } })
+          // each photo is unveiled from the bottom while its image settles from a slow zoom
+          gsap.fromTo(el, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 98%', end: 'top 50%', scrub: 0.8 } })
+          gsap.fromTo(el.querySelector('img'), { scale: 1.3 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } })
         })
+        lightUpWords('.story__t')
       })
       return () => mm.revert()
     },
@@ -118,13 +138,11 @@ export function Story() {
           <img src={p.thumb} alt="" loading="lazy" />
         </figure>
       ))}
-      <div className="story__copy">
+      <div className="story__copy" data-recede>
         <Reveal as="p" className="kicker">
           What is Legacy?
         </Reveal>
-        <Reveal as="h2" className="story__t" delay={80}>
-          An award can honour a moment. <em>A legacy honours everything it took to get there.</em>
-        </Reveal>
+        <ScrollWords className="story__t" lead="An award can honour a moment." em="A legacy honours everything it took to get there." />
         <Reveal as="p" className="story__p" delay={160}>
           Legacy ’26 is <b>AIESEC in SLIIT</b>’s award ceremony — a celebration of the people, growth and impact behind every
           achievement. A night to look back with gratitude, recognise the journeys that shaped us, and make room for everything
@@ -157,10 +175,10 @@ export function Ways() {
           const d = i - a
           const ad = Math.abs(d)
           gsap.set(c, {
-            x: d * w * 0.92,
-            y: ad * 26,
-            rotate: d * 5,
-            scale: 1 - Math.min(ad, 2) * 0.09,
+            x: d * w * 0.94,
+            y: ad * 34,
+            rotate: d * 3,
+            scale: 1 - Math.min(ad, 2) * 0.1,
             autoAlpha: ad > 1.7 ? 0 : 1 - Math.max(0, ad - 0.8) * 0.9,
             zIndex: 10 - Math.round(ad * 2),
           })
@@ -179,15 +197,17 @@ export function Ways() {
             setActive(Math.max(0, Math.min(WAYS.length - 1, Math.round(state.a))))
           },
         })
-        gsap.fromTo('.ways__big', { scale: 1.08 }, { scale: 0.92, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true } })
+        gsap.fromTo('.ways__big', { scale: 1.06 }, { scale: 0.94, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true } })
+        gsap.fromTo('.ways__big', { autoAlpha: 1, filter: 'blur(0px)' }, { autoAlpha: 0.16, filter: 'blur(5px)', ease: 'power1.inOut', scrollTrigger: { trigger: root.current, start: 'top top', end: '30% top', scrub: 0.6 } })
+        gsap.fromTo('.ways__label, .ways__count', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, ease: 'power2.out', scrollTrigger: { trigger: root.current, start: 'top 40%', end: 'top top', scrub: 0.6 } })
       })
       return () => mm.revert()
     },
     { scope: root },
   )
   return (
-    <section className="ways" ref={root} aria-label="Four ways to be part of Legacy">
-      <div className="ways__pin">
+    <section className="ways" id="ways" ref={root} aria-label="Four ways to be part of Legacy">
+      <div className="ways__pin" data-frame data-recede>
         <p className="ways__label">
           Be part of the night <span>(04)</span>
         </p>
@@ -249,15 +269,20 @@ export function Celebrate() {
       const mm = gsap.matchMedia()
       mm.add(motionOK, () => {
         gsap.utils.toArray('.cel__giant').forEach((el, i) => {
-          gsap.fromTo(el, { xPercent: i % 2 ? -55 : 10 }, { xPercent: i % 2 ? 10 : -55, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } })
+          gsap.fromTo(
+            el,
+            { xPercent: i % 2 ? -42 : 4, backgroundPosition: '100% 0' },
+            { xPercent: i % 2 ? 4 : -42, backgroundPosition: '0% 0', ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: 0.8 } },
+          )
         })
+        gsap.fromTo('.cel__marble', { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true } })
       })
       return () => mm.revert()
     },
     { scope: root },
   )
   return (
-    <section className="cel" ref={root} aria-label="What Legacy celebrates">
+    <section className="cel" id="celebrate" ref={root} aria-label="What Legacy celebrates">
       <div className="cel__marble" aria-hidden="true" />
       <div className="cel__intro">
         <Reveal as="p" className="pill">
@@ -312,11 +337,12 @@ export function Relive() {
                 const vh = window.innerHeight / 2
                 els.forEach((el, i) => {
                   const s = seeds[i]
-                  const t = gsap.utils.clamp(0, 1, (p * 1.3 - s.d) / 0.52)
-                  const k = 0.15 + t * t * 1.9
-                  const x = Math.cos(s.a) * vw * s.r * (0.25 + t * 1.1)
-                  const y = Math.sin(s.a) * vh * s.r * (0.25 + t * 1.1)
-                  const o = t <= 0 ? 0 : t < 0.15 ? t / 0.15 : t > 0.88 ? (1 - t) / 0.12 : 1
+                  const t = gsap.utils.clamp(0, 1, (p * 1.3 - s.d) / 0.56)
+                  const e = 1 - Math.pow(1 - t, 2) // ease-out: photos glide, then settle as they leave
+                  const k = 0.35 + e * 1.05
+                  const x = Math.cos(s.a) * vw * s.r * (0.3 + e * 0.95)
+                  const y = Math.sin(s.a) * vh * s.r * (0.3 + e * 0.95)
+                  const o = t <= 0 ? 0 : t < 0.22 ? t / 0.22 : t > 0.8 ? (1 - t) / 0.2 : 1
                   el.style.transform = `translate(-50%,-50%) translate3d(${x}px,${y}px,0) scale(${k})`
                   el.style.opacity = o
                 })
@@ -325,14 +351,15 @@ export function Relive() {
           },
         )
         gsap.fromTo('.rl__line', { yPercent: 105, y: 0 }, { yPercent: 0, y: 0, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: root.current, start: 'top 60%', end: 'top top', scrub: 0.6 } })
+        gsap.fromTo('.rl__cta', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, ease: 'power2.out', scrollTrigger: { trigger: root.current, start: 'top 20%', end: 'top top', scrub: 0.6 } })
       })
       return () => mm.revert()
     },
     { scope: root },
   )
   return (
-    <section className="rl" ref={root} aria-label="Relive Legacy ’25">
-      <div className="rl__pin">
+    <section className="rl" id="relive" ref={root} aria-label="Relive Legacy ’25">
+      <div className="rl__pin" data-frame data-recede>
         <div className="rl__fly" aria-hidden="true">
           {FLY.map((p) => (
             <figure className="rl__ph" key={p.id} style={{ aspectRatio: p.w / p.h }}>
@@ -359,7 +386,7 @@ export function PeoplePreview() {
   const eb = people.eb.members.slice(0, 3)
   const oc = people.oc.members.slice(0, 3)
   return (
-    <section className="pp" aria-labelledby="pp-t">
+    <section className="pp" id="people" aria-labelledby="pp-t">
       <div className="wrap">
         <div className="pp__top">
           <Reveal as="p" className="kicker">The people behind the night</Reveal>
@@ -400,14 +427,25 @@ export function PeoplePreview() {
 
 /* ── Invitation: register + awards + event strip ── */
 export function Invitation() {
+  const root = useRef(null)
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add(motionOK, () => lightUpWords('.inv__t'))
+      return () => mm.revert()
+    },
+    { scope: root },
+  )
   return (
-    <section className="inv" id="join" aria-labelledby="inv-t">
+    <section className="inv" id="join" ref={root} aria-labelledby="inv-t">
       <div className="wrap">
         <Reveal as="p" className="kicker kicker--center">This is your invitation</Reveal>
-        <Reveal as="h2" className="inv__t" id="inv-t" delay={80}>
-          Whether your story deserves the spotlight, or you’re coming to <em>celebrate the people who changed yours</em> —
-          there’s a place for you here.
-        </Reveal>
+        <ScrollWords
+          className="inv__t"
+          id="inv-t"
+          lead="Whether your story deserves the spotlight, or you’re coming to celebrate the people who changed yours —"
+          em="there’s a place for you here."
+        />
         <div className="inv__cards">
           <Reveal className="inv__card inv__card--navy">
             <span className="inv__no">01 / The celebration</span>
