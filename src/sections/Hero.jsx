@@ -118,6 +118,13 @@ export default function Hero() {
           // follow the (smoothed) animation itself, so the logo is placed against the film's settled position
           onUpdate: () => {
             progress = tl.progress()
+            // reaching the closing line before the film has finished (fast scrolling): jump to the finished
+            // logo, so it is always there behind “Somehow, every road led us here.”
+            const v = video.current
+            if (v && progress >= 0.55 && v.duration && v.currentTime < v.duration - 0.4) {
+              v.currentTime = v.duration - 0.05
+              v.pause()
+            }
             updatePop()
           },
         })

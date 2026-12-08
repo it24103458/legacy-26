@@ -304,16 +304,29 @@ export function Celebrate() {
 }
 
 /* ── Relive: a still collage of Legacy ’25 photos around the title, drifting slowly ── */
-const COLLAGE = pick(1, 14, 30, 42, 55, 68, 79, 21)
+const COLLAGE = pick(1, 14, 30, 42, 55, 68, 79, 21, 6, 13, 27, 36, 48, 57, 62, 71, 78, 85, 43, 50)
 const COLLAGE_SPOTS = [
   { l: 6, t: 8, w: 15, s: 0.8 },
   { l: 78, t: 6, w: 13, s: 1.2 },
   { l: 84, t: 44, w: 11, s: 0.6 },
   { l: 72, t: 76, w: 16, s: 1 },
-  { l: 10, t: 70, w: 14, s: 1.3 },
+  { l: 5, t: 72, w: 13, s: 1.3 },
   { l: 2, t: 40, w: 10, s: 0.7 },
   { l: 30, t: 86, w: 10, s: 0.9 },
   { l: 52, t: 2, w: 9, s: 1.1 },
+  // twelve more around the edges, clear of the title (desktop and tablet only)
+  { l: 21, t: 3, w: 8, s: 1.3 },
+  { l: 65, t: 2, w: 8, s: 0.9 },
+  { l: 90, t: 22, w: 8, s: 1.4 },
+  { l: 93, t: 62, w: 6, s: 0.8 },
+  { l: 88, t: 84, w: 9, s: 1.2 },
+  { l: 50, t: 92, w: 8, s: 1.5 },
+  { l: 15, t: 88, w: 9, s: 1.1 },
+  { l: 0, t: 14, w: 7, s: 1.6 },
+  { l: 14, t: 30, w: 6, s: 0.9 },
+  { l: 81, t: 25, w: 6, s: 1 },
+  { l: 0, t: 84, w: 8, s: 1.3 },
+  { l: 37, t: 95, w: 7, s: 0.7 },
 ]
 export function Relive() {
   const root = useRef(null)
@@ -334,7 +347,7 @@ export function Relive() {
     <section className="rl" id="relive" ref={root} aria-label="Relive Legacy ’25">
       {COLLAGE.map((p, i) => (
         <figure
-          className="rl__ph"
+          className={`rl__ph ${i >= 8 ? 'rl__ph--extra' : ''}`}
           key={p.id}
           data-speed={COLLAGE_SPOTS[i].s}
           style={{ left: `${COLLAGE_SPOTS[i].l}%`, top: `${COLLAGE_SPOTS[i].t}%`, '--w': COLLAGE_SPOTS[i].w, aspectRatio: p.w / p.h }}

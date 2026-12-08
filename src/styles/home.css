@@ -1057,6 +1057,9 @@ html.is-loading .ih-pop {
     width: calc(var(--w) * 2vw); /* twice as large on phones so they read as photos */
     opacity: 0.4;
   }
+  .rl__ph--extra {
+    display: none; /* phones keep the original eight so the title stays clear */
+  }
 }
 
 /* ═══════════════ PEOPLE PREVIEW ═══════════════ */
