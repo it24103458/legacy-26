@@ -1,0 +1,426 @@
+import { useMemo, useRef, useState } from 'react'
+import { registrationForm as form } from '../config/registration.js'
+import { site } from '../config/site.js'
+import { compressImage, makeCode, submitRegistration } from '../lib/registration.js'
+import { SplitWords, eventDateText } from '../components/ui.jsx'
+import { TLink } from '../components/Transition.jsx'
+import { AwardsLink } from '../components/Nav.jsx'
+import { scrollToEl } from '../lib/scroll.js'
+import { asset } from '../lib/asset.js'
+
+const allFields = form.sections.flatMap((s) => s.fields)
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+function validate(field, value, photos) {
+  const empty =
+    field.type === 'photo'
+      ? !(photos[field.name] && photos[field.name].length)
+      : field.type === 'checkbox'
+        ? !(value && value.length)
+        : field.type === 'consent'
+          ? !value
+          : !String(value ?? '').trim()
+  if (field.required && empty) {
+    if (field.type === 'photo') return 'Please add a photo.'
+    if (field.type === 'consent') return 'Please confirm to continue.'
+    if (field.type === 'radio' || field.type === 'select') return 'Please choose an option.'
+    return 'This field is required.'
+  }
+  if (empty) return ''
+  if (field.type === 'email' && !EMAIL.test(String(value).trim())) return 'Enter a valid email address.'
+  if (field.pattern && !new RegExp(field.pattern).test(String(value).trim())) return field.patternMessage || 'Please check this value.'
+  return ''
+}
+
+function PhotoField({ field, files, onChange, error }) {
+  const input = useRef(null)
+  const [busy, setBusy] = useState(false)
+  const [drag, setDrag] = useState(false)
+  const [local, setLocal] = useState('')
+  const max = field.maxFiles || 1
+  const maxMB = field.maxSizeMB || 15
+
+  async function add(list) {
+    setLocal('')
+    const picked = Array.from(list).slice(0, max - files.length)
+    if (!picked.length) return
+    setBusy(true)
+    const out = []
+    for (const f of picked) {
+      if (!f.type.startsWith('image/') && !/\.(heic|heif)$/i.test(f.name)) {
+        setLocal(`“${f.name}” isn’t an image.`)
+        continue
+      }
+      if (f.size > maxMB * 1024 * 1024) {
+        setLocal(`“${f.name}” is larger than ${maxMB} MB.`)
+        continue
+      }
+      try {
+        const c = await compressImage(f)
+        out.push({ ...c, name: f.name })
+      } catch (e) {
+        setLocal(e.message)
+      }
+    }
+    setBusy(false)
+    onChange([...files, ...out])
+  }
+
+  return (
+    <div className={`ph-field ${error || local ? 'has-error' : ''}`}>
+      {files.length > 0 && (
+        <ul className="ph-field__list">
+          {files.map((f, i) => (
+            <li key={i} className="ph-field__item">
+              <img src={f.dataUrl} alt={`Selected photo ${i + 1}`} />
+              <span className="ph-field__meta">
+                <b>{f.name}</b>
+                <small>
+                  {f.width}×{f.height} · {(f.bytes / 1024).toFixed(0)} KB
+                </small>
+              </span>
+              <button type="button" onClick={() => onChange(files.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`}>
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {files.length < max && (
+        <button
+          type="button"
+          className={`ph-drop ${drag ? 'is-drag' : ''}`}
+          onClick={() => input.current.click()}
+          onDragOver={(e) => (e.preventDefault(), setDrag(true))}
+          onDragLeave={() => setDrag(false)}
+          onDrop={(e) => {
+            e.preventDefault()
+            setDrag(false)
+            add(e.dataTransfer.files)
+          }}
+          aria-describedby={`${field.name}-help`}
+        >
+          <span className="ph-drop__icon" aria-hidden="true">
+            {busy ? <i className="spin" /> : '✦'}
+          </span>
+          <span className="ph-drop__t">{busy ? 'Preparing your photo…' : 'Drop a photo here, or browse'}</span>
+          <span className="ph-drop__s">
+            {max > 1 ? `Up to ${max} photos` : 'One photo'} · we’ll resize it for you
+          </span>
+        </button>
+      )}
+      <input
+        ref={input}
+        type="file"
+        accept="image/*,.heic,.heif"
+        multiple={max > 1}
+        hidden
+        onChange={(e) => {
+          add(e.target.files)
+          e.target.value = ''
+        }}
+      />
+      {local && <p className="f-err">{local}</p>}
+    </div>
+  )
+}
+
+function Field({ field, value, setValue, photos, setPhotos, error, onBlur }) {
+  const id = `f-${field.name}`
+  const common = {
+    id,
+    name: field.name,
+    onBlur,
+    'aria-invalid': !!error,
+    'aria-describedby': field.help ? `${field.name}-help` : undefined,
+  }
+  let control
+  switch (field.type) {
+    case 'textarea':
+      control = <textarea {...common} rows={4} placeholder={field.placeholder} value={value || ''} onChange={(e) => setValue(e.target.value)} />
+      break
+    case 'select':
+      control = (
+        <div className="f-select">
+          <select {...common} value={value || ''} onChange={(e) => setValue(e.target.value)}>
+            <option value="" disabled>
+              {field.placeholder || 'Choose one'}
+            </option>
+            {field.options.map((o) => (
+              <option key={o}>{o}</option>
+            ))}
+          </select>
+        </div>
+      )
+      break
+    case 'radio':
+    case 'checkbox':
+      control = (
+        <div className="f-choices" role={field.type === 'radio' ? 'radiogroup' : 'group'} aria-labelledby={`${id}-l`}>
+          {field.options.map((o) => {
+            const checked = field.type === 'radio' ? value === o : (value || []).includes(o)
+            return (
+              <label key={o} className={`f-choice ${checked ? 'is-on' : ''}`}>
+                <input
+                  type={field.type}
+                  name={field.name}
+                  value={o}
+                  checked={checked}
+                  onBlur={onBlur}
+                  onChange={() =>
+                    field.type === 'radio'
+                      ? setValue(o)
+                      : setValue(checked ? (value || []).filter((x) => x !== o) : [...(value || []), o])
+                  }
+                />
+                <span>{o}</span>
+              </label>
+            )
+          })}
+        </div>
+      )
+      break
+    case 'consent':
+      return (
+        <div className={`f f--full ${error ? 'has-error' : ''}`}>
+          <label className="f-consent">
+            <input type="checkbox" {...common} checked={!!value} onChange={(e) => setValue(e.target.checked)} />
+            <span className="f-consent__box" aria-hidden="true" />
+            <span>
+              {field.label}
+              {field.required && <i className="f-req"> *</i>}
+            </span>
+          </label>
+          {error && <p className="f-err">{error}</p>}
+        </div>
+      )
+    case 'photo':
+      control = <PhotoField field={field} files={photos[field.name] || []} onChange={(list) => setPhotos(field.name, list)} error={error} />
+      break
+    default:
+      control = (
+        <input
+          {...common}
+          type={field.type === 'tel' ? 'tel' : field.type}
+          inputMode={field.type === 'tel' ? 'tel' : undefined}
+          autoComplete={{ full_name: 'name', email: 'email', phone: 'tel' }[field.name]}
+          placeholder={field.placeholder}
+          value={value || ''}
+          onChange={(e) => setValue(e.target.value)}
+        />
+      )
+  }
+  return (
+    <div className={`f ${field.width === 'half' ? 'f--half' : 'f--full'} ${error ? 'has-error' : ''}`}>
+      <label className="f-label" htmlFor={['radio', 'checkbox', 'photo'].includes(field.type) ? undefined : id} id={`${id}-l`}>
+        {field.label}
+        {field.required && <i className="f-req"> *</i>}
+      </label>
+      {control}
+      {field.help && (
+        <p className="f-help" id={`${field.name}-help`}>
+          {field.help}
+        </p>
+      )}
+      {error && <p className="f-err">{error}</p>}
+    </div>
+  )
+}
+
+function Ticket({ result, values }) {
+  return (
+    <div className="ticket" role="status">
+      <div className="ticket__main">
+        <p className="kicker">Legacy ’26 · Confirmation</p>
+        <h2>{form.successTitle}</h2>
+        <p>{form.successMessage}</p>
+        {result.preview && (
+          <p className="ticket__preview">
+            Preview mode — the registration endpoint isn’t connected yet, so this entry was only saved in this browser.
+          </p>
+        )}
+        <div className="ticket__row">
+          <TLink to="/" className="btn btn--navy">
+            Back to Legacy <span aria-hidden="true">↗</span>
+          </TLink>
+          <AwardsLink className="btn btn--ghost-dark">Apply for an award ↗</AwardsLink>
+        </div>
+      </div>
+      <div className="ticket__stub">
+        <img src={asset('/brand/legacy-mark.webp')} alt="" />
+        <small>Guest</small>
+        <b>{values.preferred_name || values.full_name || 'You'}</b>
+        <small>Confirmation code</small>
+        <code>{result.code}</code>
+        <small>{eventDateText()}</small>
+      </div>
+    </div>
+  )
+}
+
+export default function Register() {
+  const [values, setValues] = useState({})
+  const [photos, setPhotosState] = useState({})
+  const [touched, setTouched] = useState({})
+  const [status, setStatus] = useState('idle')
+  const [serverError, setServerError] = useState('')
+  const [result, setResult] = useState(null)
+  const honey = useRef(null)
+
+  const errors = useMemo(() => {
+    const e = {}
+    allFields.forEach((f) => {
+      const msg = validate(f, values[f.name], photos)
+      if (msg) e[f.name] = msg
+    })
+    return e
+  }, [values, photos])
+
+  const required = allFields.filter((f) => f.required)
+  const done = required.filter((f) => !errors[f.name]).length
+  const progress = required.length ? done / required.length : 1
+
+  const setValue = (name) => (v) => setValues((s) => ({ ...s, [name]: v }))
+  const setPhotos = (name, list) => setPhotosState((s) => ({ ...s, [name]: list }))
+  const touch = (name) => () => setTouched((t) => ({ ...t, [name]: true }))
+
+  async function onSubmit(e) {
+    e.preventDefault()
+    setServerError('')
+    if (Object.keys(errors).length) {
+      setTouched(Object.fromEntries(allFields.map((f) => [f.name, true])))
+      const first = allFields.find((f) => errors[f.name])
+      scrollToEl(`#f-${first.name}`, -160)
+      setTimeout(() => document.getElementById(`f-${first.name}`)?.focus?.({ preventScroll: true }), 600)
+      return
+    }
+    const code = makeCode()
+    if (honey.current && honey.current.value) {
+      setResult({ ok: true, code })
+      setStatus('done')
+      return
+    }
+    setStatus('sending')
+    try {
+      const fields = {}
+      allFields.forEach((f) => {
+        if (f.type === 'photo') return
+        const v = values[f.name]
+        fields[f.name] = Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : (v ?? '')
+      })
+      const photoPayload = Object.fromEntries(
+        Object.entries(photos).map(([k, list]) => [k, list.map((p) => ({ name: p.name, dataUrl: p.dataUrl }))]),
+      )
+      const res = await submitRegistration({ code, fields, photos: photoPayload })
+      setResult({ ...res, code: res.code || code })
+      setStatus('done')
+      setTimeout(() => scrollToEl('#reg', -110), 120)
+    } catch (err) {
+      setServerError(err.message || 'Something went wrong. Please try again.')
+      setStatus('idle')
+    }
+  }
+
+  return (
+    <>
+      <section className="page-hero page-hero--center reg-hero">
+        <p className="page-hero__serif rv-load">
+          Legacy ’26 · <b>Registration</b>
+        </p>
+        <h1 className="page-hero__t page-hero__t--huge">
+          <SplitWords text="Reserve" />
+          <br />
+          <em>
+            <SplitWords text="your place" />
+          </em>
+        </h1>
+        <p className="page-hero__lead rv-load">{form.intro}</p>
+        <p className="reg-hero__meta rv-load">
+          <span>✦ {eventDateText()}</span>
+          {site.event.venue && <span>✦ {site.event.venue}</span>}
+          {site.event.dressCode && <span>✦ {site.event.dressCode}</span>}
+        </p>
+      </section>
+
+      <section className="reg" id="reg">
+        {!site.registration.open ? (
+          <div className="reg__closed">
+            <h2>Registrations are closed</h2>
+            <p>{site.registration.closedMessage}</p>
+          </div>
+        ) : status === 'done' && result ? (
+          <Ticket result={result} values={values} />
+        ) : (
+          <form className="reg__card" onSubmit={onSubmit} noValidate>
+            <div className="reg__progress" aria-hidden="true">
+              <i style={{ transform: `scaleX(${progress})` }} />
+            </div>
+            <div className="reg__head">
+              <img src={asset('/brand/legacy-mark.webp')} alt="" />
+              <div>
+                <h2>{form.title}</h2>
+                <p>
+                  {done} of {required.length} required answers complete
+                </p>
+              </div>
+            </div>
+
+            {form.sections.map((sec, si) => (
+              <fieldset className="reg__sec" key={sec.title}>
+                <legend>
+                  <span>{String(si + 1).padStart(2, '0')}</span>
+                  {sec.title}
+                </legend>
+                <div className="reg__fields">
+                  {sec.fields.map((f) => (
+                    <Field
+                      key={f.name}
+                      field={f}
+                      value={values[f.name]}
+                      setValue={setValue(f.name)}
+                      photos={photos}
+                      setPhotos={(n, l) => {
+                        setPhotos(n, l)
+                        setTouched((t) => ({ ...t, [n]: true }))
+                      }}
+                      error={touched[f.name] ? errors[f.name] : ''}
+                      onBlur={touch(f.name)}
+                    />
+                  ))}
+                </div>
+              </fieldset>
+            ))}
+
+            <div className="hp" aria-hidden="true">
+              <label>
+                Website
+                <input ref={honey} type="text" name="website" tabIndex={-1} autoComplete="off" />
+              </label>
+            </div>
+
+            {serverError && (
+              <p className="reg__error" role="alert">
+                {serverError}
+              </p>
+            )}
+
+            <div className="reg__submit">
+              <button type="submit" className="btn btn--gold btn--lg" disabled={status === 'sending'}>
+                {status === 'sending' ? (
+                  <>
+                    <i className="spin" /> Sealing your place…
+                  </>
+                ) : (
+                  <>
+                    Complete registration <span aria-hidden="true">↗</span>
+                  </>
+                )}
+              </button>
+              <p>Your details and photos are stored privately by the Legacy ’26 organizing committee.</p>
+            </div>
+          </form>
+        )}
+      </section>
+    </>
+  )
+}
