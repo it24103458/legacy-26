@@ -74,13 +74,16 @@ export default function Hero() {
 
         let played = false
         let progress = 0
+        let closed = false // the closing line is showing
+        const CLOSE_AT = 0.6
+
         // once the film has settled on the logo, lay the real logo over it and let it lift forward
         const updatePop = () => {
           const v = video.current
           const img = pop.current
           if (!v || !img) return
           const settled = played && v.duration && v.currentTime >= v.duration - 0.35
-          const on = settled && progress >= 0.44 && progress < 0.555
+          const on = settled && !closed && progress >= 0.4
           if (on) {
             const c = videoContentRect(v)
             const lh = (FILM_LOGO.y1 - FILM_LOGO.y0) * c.h
@@ -99,17 +102,57 @@ export default function Hero() {
         v0?.addEventListener('ended', updatePop)
         window.addEventListener('resize', updatePop)
 
+        /* “Somehow, every road led us here.” is not scrubbed: one scroll past the logo and it plays in full,
+           on its own clock — the film steps back, the lines rise out of soft focus, then the caption settles. */
+        const closing = gsap.timeline({
+          paused: true,
+          // back out of the closing line: re-render the scroll timeline so film and stage match the scroll again
+          onReverseComplete: () => {
+            const t = tl.time()
+            tl.time(tl.duration(), true).time(t, true)
+          },
+        })
+        closing
+          .to('.ih__film', { autoAlpha: 0.45, scale: 1.06, duration: 1.1, ease: 'power2.inOut' }, 0)
+          .to('.ih__stagebg', { autoAlpha: 0.25, duration: 1.1, ease: 'power2.inOut' }, 0)
+          .fromTo('.ih__scrim', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.1, ease: 'power1.inOut' }, 0)
+          .fromTo(
+            '.ih__line',
+            { yPercent: 115, autoAlpha: 0, filter: 'blur(10px)' },
+            { yPercent: 0, autoAlpha: 1, filter: 'blur(0px)', stagger: 0.16, duration: 1.15, ease: 'expo.out' },
+            0.25,
+          )
+          .fromTo(
+            '.ih__open-foot',
+            { autoAlpha: 0, letterSpacing: '0.62em' },
+            { autoAlpha: 1, letterSpacing: '0.3em', duration: 1.2, ease: 'power3.out' },
+            0.85,
+          )
+        const setClosed = (on) => {
+          if (on === closed) return
+          closed = on
+          const v = video.current
+          // arriving before the film has finished (fast scrolling): jump to the finished logo first
+          if (on && v && v.duration && v.currentTime < v.duration - 0.4) {
+            v.currentTime = v.duration - 0.05
+            v.pause()
+          }
+          if (on) closing.timeScale(1).play()
+          else closing.timeScale(1.8).reverse()
+          updatePop()
+        }
+
         const tl = gsap.timeline({
           scrollTrigger: {
             ...st,
             onUpdate: (self) => {
               const v = video.current
               if (!v) return
-              if (self.progress > 0.36 && !played) {
+              if (self.progress > 0.26 && !played) {
                 played = true
                 v.currentTime = 0
                 v.play().catch(() => {})
-              } else if (self.progress < 0.2 && played) {
+              } else if (self.progress < 0.14 && played) {
                 played = false
                 v.pause()
               }
@@ -118,35 +161,24 @@ export default function Hero() {
           // follow the (smoothed) animation itself, so the logo is placed against the film's settled position
           onUpdate: () => {
             progress = tl.progress()
-            // reaching the closing line before the film has finished (fast scrolling): jump to the finished
-            // logo, so it is always there behind “Somehow, every road led us here.”
-            const v = video.current
-            if (v && progress >= 0.55 && v.duration && v.currentTime < v.duration - 0.4) {
-              v.currentTime = v.duration - 0.05
-              v.pause()
-            }
+            setClosed(progress >= CLOSE_AT)
             updatePop()
           },
         })
         tl.to('.ih__hint', { autoAlpha: 0, duration: 0.04 }, 0.01)
-          .to('.ih__card-copy', { autoAlpha: 0, y: -30, duration: 0.1, ease: 'power1.in' }, 0.06)
-          .to(root.current, { '--open': 1, duration: 0.36, ease: 'power2.inOut' }, 0.08)
-          .to('.ih__grid', { scale: 1.12, autoAlpha: 0.35, duration: 0.36, ease: 'power2.in' }, 0.08)
+          .to('.ih__card-copy', { autoAlpha: 0, y: -30, duration: 0.1, ease: 'power1.in' }, 0.04)
+          .to(root.current, { '--open': 1, duration: 0.3, ease: 'power2.inOut' }, 0.05)
+          .to('.ih__grid', { scale: 1.12, autoAlpha: 0.35, duration: 0.3, ease: 'power2.in' }, 0.05)
           // the portal opens onto a stage that matches the film, so the film appears seamlessly
-          .fromTo('.ih__stagebg', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, ease: 'power1.inOut' }, 0.1)
-          .fromTo('.ih__film', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12 }, 0.3)
-          // behind the closing line the film and marble stay clearly visible
-          .to('.ih__film', { autoAlpha: 0.45, scale: 1.06, duration: 0.12 }, 0.56)
-          .to('.ih__stagebg', { autoAlpha: 0.25, duration: 0.12 }, 0.56)
-          .fromTo('.ih__scrim', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12 }, 0.56)
-          .fromTo('.ih__line', { yPercent: 110, y: 0 }, { yPercent: 0, y: 0, stagger: 0.05, duration: 0.14, ease: 'power3.out' }, 0.6)
-          .fromTo('.ih__open-foot', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0.78)
-          .to('.ih__open', { autoAlpha: 0, duration: 0.08 }, 0.96)
+          .fromTo('.ih__stagebg', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.16, ease: 'power1.inOut' }, 0.07)
+          .fromTo('.ih__film', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.1 }, 0.22)
+          .to('.ih__open', { autoAlpha: 0, duration: 0.06 }, 0.94)
 
         return () => {
           v0?.removeEventListener('timeupdate', updatePop)
           v0?.removeEventListener('ended', updatePop)
           window.removeEventListener('resize', updatePop)
+          closing.kill()
           pop.current?.classList.remove('is-up')
           root.current?.classList.remove('is-pop')
         }

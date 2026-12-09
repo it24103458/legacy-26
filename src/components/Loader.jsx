@@ -3,51 +3,58 @@ import { pick } from '../lib/memories.js'
 import { asset } from '../lib/asset.js'
 import { getSoundState, play } from '../lib/sound.js'
 
-/* The opening loader. Legacy ’25 photos pop up one after another around the screen in fine gold frames and
-   drift away, while the gold trophy sits in the middle and the words step through the journey
-   (Courage → … → Legacy). At 100% it settles on “Legacy” and lifts away on its own. */
+/* The opening loader — “every road led us here”.
+   Fine gold roads draw in from every edge of the screen and meet in the middle, at a gold medallion.
+   Inside it, Legacy ’25 memories turn over like a lens while the ring fills and the count climbs to ’26.
+   When the roads arrive, the memories give way to the trophy, and the night parts like a curtain. */
 
-const PHOTOS = pick(7, 31, 12, 53, 22, 66, 40, 2, 74, 45, 59, 18)
-// where each photo pops up: [left %, top %, width vw, tilt°] — desktop, then phones (kept clear of the centre)
-const SPOTS = [
-  [6, 10, 14, -4], [74, 8, 13, 3], [80, 44, 12, -2], [66, 72, 15, 4], [9, 58, 13, 3], [27, 77, 11, -3],
-  [52, 5, 10, 2], [86, 76, 10, -4], [2, 33, 11, 2], [42, 80, 12, 3], [20, 6, 11, -2], [88, 18, 9, 3],
-]
-const SPOTS_M = [
-  [5, 7, 40, -4], [52, 5, 42, 3], [28, 14, 38, 2], [58, 66, 38, -3], [6, 64, 42, 3], [30, 72, 36, -2],
-  [2, 16, 34, 2], [60, 15, 36, -3], [10, 70, 38, 4], [54, 72, 40, -2], [20, 4, 36, 3], [40, 64, 34, -3],
-]
-const STEP = 0.32 // seconds between photos
-const LIFE = 2 // seconds each photo is on screen
-const DURATION = 5000 // counter run time (ms)
+const PHOTOS = pick(7, 31, 12, 53, 22, 66, 40, 2, 74)
+const DURATION = 4600 // ms from first line to arrival
+const LINE = 'Every road led us here'
 
-const WORDS = [
-  { tag: 'Chapter 01', word: 'Courage' },
-  { tag: 'Chapter 02', word: 'Growth' },
-  { tag: 'Chapter 03', word: 'Belonging' },
-  { tag: 'Chapter 04', word: 'Impact' },
-  { tag: 'Chapter 05', word: 'Gratitude' },
-  { tag: '2026', word: 'Legacy', gold: true },
+// the roads: start off-screen at the edges and curve into the centre (800, 450) of a 1600×900 stage
+const ROADS = [
+  'M-40 120 C 300 160, 520 420, 800 450',
+  'M-40 760 C 260 700, 560 520, 800 450',
+  'M1640 90 C 1300 200, 1060 400, 800 450',
+  'M1640 820 C 1340 700, 1020 520, 800 450',
+  'M420 -40 C 470 200, 640 380, 800 450',
+  'M1220 940 C 1150 700, 960 520, 800 450',
+  'M-40 450 C 240 470, 520 440, 800 450',
+  'M1640 450 C 1360 420, 1080 470, 800 450',
+]
+
+// the same idea for tall (phone) screens: a 900×1600 stage, meeting at (450, 800)
+const ROADS_TALL = [
+  'M-40 160 C 120 420, 300 640, 450 800',
+  'M940 120 C 780 420, 600 660, 450 800',
+  'M-40 1480 C 140 1180, 320 940, 450 800',
+  'M940 1240 C 780 1040, 600 880, 450 800',
+  'M300 -40 C 330 300, 420 560, 450 800',
+  'M-40 1100 C 160 980, 320 860, 450 800',
+  'M-40 800 C 160 760, 300 830, 450 800',
+  'M940 800 C 740 840, 600 770, 450 800',
 ]
 
 const shouldRun = () => typeof document !== 'undefined' && document.documentElement.classList.contains('is-loading')
+const clamp01 = (v) => Math.max(0, Math.min(1, v))
 
 export default function Loader() {
   const [active] = useState(shouldRun)
-  const [pct, setPct] = useState(0)
-  const [stage, setStage] = useState('on') // on → off → done → gone
+  const [tall] = useState(() => typeof window !== 'undefined' && window.innerHeight > window.innerWidth * 1.1)
+  const [p, setP] = useState(0) // 0 → 1
+  const [stage, setStage] = useState('on') // on → arrive → part → gone
   const raf = useRef(0)
   const timers = useRef([])
 
   useEffect(() => {
     if (!active) return
-    // decode the photos before they pop
     const preload = PHOTOS.map(
-      (p) =>
+      (ph) =>
         new Promise((res) => {
           const i = new Image()
           i.onload = i.onerror = res
-          i.src = p.thumb
+          i.src = ph.thumb
         }),
     )
     let loaded = false
@@ -57,24 +64,24 @@ export default function Loader() {
     const tick = (now) => {
       const t = Math.min(1, (now - start) / DURATION)
       const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
-      const v = Math.min(loaded ? 100 : 92, Math.round(eased * 100))
-      setPct(v)
-      if (v < 100) raf.current = requestAnimationFrame(tick)
+      const v = Math.min(loaded ? 1 : 0.92, eased)
+      setP(v)
+      if (v < 1) raf.current = requestAnimationFrame(tick)
       else finish()
     }
-    // hold a moment on “Legacy”, then lift the curtain
+    // the roads arrive: the trophy appears in the medallion, holds a beat, then the night parts
     function finish() {
-      timers.current.push(setTimeout(() => setStage('off'), 750))
+      setStage('arrive')
       timers.current.push(
         setTimeout(() => {
-          setStage('done')
+          setStage('part')
           document.documentElement.classList.remove('is-loading')
           window.dispatchEvent(new Event('legacy:loaded'))
           // try to start the soundtrack; if the browser blocks it, it starts on the first click / tap
           if (getSoundState().enabled) play()
-        }, 1100),
+        }, 1500),
       )
-      timers.current.push(setTimeout(() => setStage('gone'), 2200))
+      timers.current.push(setTimeout(() => setStage('gone'), 2900))
     }
     raf.current = requestAnimationFrame(tick)
     return () => {
@@ -84,64 +91,68 @@ export default function Loader() {
   }, [active])
 
   if (!active || stage === 'gone') return null
-  const wordIndex = Math.min(WORDS.length - 1, Math.floor((pct / 100) * (WORDS.length - 1) + 0.0001))
-  const w = WORDS[pct >= 100 ? WORDS.length - 1 : wordIndex]
+
+  const count = Math.round(p * 26)
+  const photo = Math.min(PHOTOS.length - 1, Math.floor(p * PHOTOS.length))
+  const lit = Math.round(clamp01((p - 0.15) / 0.75) * LINE.length)
 
   return (
-    <div className={`loader ${stage === 'done' ? 'is-done' : ''}`} aria-hidden="true">
-      <div className={`ld is-${stage === 'on' ? 'on' : 'off'}`}>
-        <div className="ld__marble" aria-hidden="true" />
+    <div className={`lg is-${stage}`} aria-hidden="true">
+      <div className="lg__half lg__half--t" />
+      <div className="lg__half lg__half--b" />
 
-        <div className="ld__pops" aria-hidden="true">
-          {PHOTOS.map((p, i) => {
-            const [x, y, wv, r] = SPOTS[i]
-            const [mx, my, mw, mr] = SPOTS_M[i]
+      <div className="lg__body">
+        <p className="lg__kicker">
+          AIESEC in SLIIT <i /> Award Ceremony 2026
+        </p>
+
+        <svg className="lg__roads" viewBox={tall ? '0 0 900 1600' : '0 0 1600 900'} preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <radialGradient id="lgFade" cx={tall ? 450 : 800} cy={tall ? 800 : 450} r="900" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#f6e2a0" />
+              <stop offset="0.45" stopColor="#d4af37" />
+              <stop offset="1" stopColor="#af8951" stopOpacity="0.15" />
+            </radialGradient>
+          </defs>
+          {(tall ? ROADS_TALL : ROADS).map((d, i) => {
+            const f = clamp01(p * 1.18 - (i % 4) * 0.045)
             return (
-              <figure
-                key={p.id}
-                className="ld__pop"
-                style={{
-                  '--x': `${x}%`, '--y': `${y}%`, '--w': `${wv}vw`, '--r': `${r}deg`,
-                  '--mx': `${mx}%`, '--my': `${my}%`, '--mw': `${mw}vw`, '--mr': `${mr}deg`,
-                  '--d': `${0.25 + i * STEP}s`, '--life': `${LIFE}s`, aspectRatio: p.w / p.h,
-                }}
-              >
-                <img src={p.thumb} alt="" />
-              </figure>
+              <path
+                key={i}
+                d={d}
+                pathLength="1"
+                className="lg__road"
+                style={{ strokeDashoffset: 1 - f }}
+              />
             )
           })}
-        </div>
+        </svg>
 
-        <p className="ld__c ld__c--tl" aria-hidden="true">
-          Legacy <em>’26</em>
-          <br />
-          <span>AIESEC in SLIIT</span>
-        </p>
-        <p className="ld__c ld__c--tr" aria-hidden="true">6.91° N · 79.97° E</p>
-        <p className="ld__c ld__c--bl" aria-hidden="true">
-          <span className="ld__n">{String(pct).padStart(3, '0')}</span>
-          <span className="ld__pct">%</span>
-        </p>
-        <p className="ld__c ld__c--br" aria-hidden="true">
-          Award ceremony
-          <br />
-          The stories that stay
-        </p>
-
-        <div className="ld__core">
-          <img className="ld__crest" src={asset('/brand/legacy-logo2.webp')} alt="" aria-hidden="true" />
-          <div className="ld__say" aria-hidden="true">
-            <span className="ld__tag" key={'t' + w.word}>
-              {w.tag}
-            </span>
-            <span className={`ld__word ${w.gold ? 'is-gold' : ''}`} key={'w' + w.word}>
-              {w.word}
-            </span>
+        <div className="lg__medal">
+          <svg className="lg__ring" viewBox="0 0 200 200">
+            <circle className="lg__ring-track" cx="100" cy="100" r="96" />
+            <circle className="lg__ring-fill" cx="100" cy="100" r="96" pathLength="1" style={{ strokeDashoffset: 1 - p }} />
+          </svg>
+          <div className="lg__lens">
+            {PHOTOS.map((ph, i) => (
+              <img key={ph.id} src={ph.thumb} alt="" className={i === photo ? 'is-on' : ''} />
+            ))}
+            <img className="lg__crest" src={asset('/brand/legacy-logo2.webp')} alt="" />
           </div>
         </div>
 
-        <div className="ld__bar" aria-hidden="true">
-          <i style={{ transform: `scaleX(${pct / 100})` }} />
+        <div className="lg__foot">
+          <p className="lg__count">
+            <span className="lg__apos">’</span>
+            {String(count).padStart(2, '0')}
+          </p>
+          <p className="lg__line">
+            {LINE.split('').map((ch, i) => (
+              <span key={i} className={i < lit ? 'is-lit' : ''}>
+                {ch === ' ' ? ' ' : ch}
+              </span>
+            ))}
+          </p>
         </div>
       </div>
     </div>

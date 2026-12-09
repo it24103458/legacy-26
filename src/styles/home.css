@@ -5,7 +5,7 @@
   --ch: 68vh;
   position: relative;
   z-index: 3;
-  height: calc(100vh + 330vh);
+  height: calc(100vh + 190vh);
 }
 .ih__stage {
   position: sticky;
@@ -604,7 +604,7 @@ html.is-loading .ih-pop {
 .creed {
   position: relative;
   z-index: 3;
-  height: 260vh;
+  height: 185vh;
 }
 .creed__stage {
   position: sticky;
@@ -709,7 +709,7 @@ html.is-loading .ih-pop {
 .ways {
   position: relative;
   z-index: 3;
-  height: calc(100vh + 320vh);
+  height: calc(100vh + 160vh);
 }
 .ways__pin {
   position: sticky;
