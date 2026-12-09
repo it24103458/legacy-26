@@ -75,7 +75,7 @@ export default function Hero() {
         let played = false
         let progress = 0
         let closed = false // the closing line is showing
-        const CLOSE_AT = 0.6
+        const CLOSE_AT = 0.55
 
         // once the film has settled on the logo, lay the real logo over it and let it lift forward
         const updatePop = () => {

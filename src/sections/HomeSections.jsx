@@ -188,7 +188,7 @@ export function Ways() {
       }
       const mm = gsap.matchMedia()
       mm.add(motionOK, () => {
-        const state = { a: -1.6 }
+        const state = { a: -1.3 }
         place(state.a)
         gsap.to(state, {
           a: WAYS.length - 1,
