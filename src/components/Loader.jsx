@@ -5,10 +5,16 @@ import { getSoundState, play } from '../lib/sound.js'
 
 /* The opening loader — “every road led us here”.
    Fine gold roads draw in from every edge of the screen and meet in the middle, at a gold medallion.
-   Inside it, Legacy ’25 memories turn over like a lens while the ring fills and the count climbs to ’26.
+   Memories ride along the roads, in small gold-rimmed rounds, and dissolve into the medallion; inside it,
+   more Legacy ’25 memories turn over like a lens while the ring fills and the count climbs to ’26.
    When the roads arrive, the memories give way to the trophy, and the night parts like a curtain. */
 
-const PHOTOS = pick(7, 31, 12, 53, 22, 66, 40, 2, 74)
+// turn over inside the medallion — always ending on the awards themselves, just before the trophy appears
+const PHOTOS = pick(7, 31, 12, 53, 22, 66, 40, 2, 74, 45, 59, 18, 20)
+const AWARDS_AT = 0.8 // the awards photo holds from here until the trophy
+const RIDE_A = pick(1, 14, 30, 42, 55, 68, 79, 21) // ride the tip of each road as it draws in
+const RIDE_B = pick(6, 13, 27, 36, 48, 57, 62, 71) // a second wave along the finished roads
+const ALL = [...PHOTOS, ...RIDE_A, ...RIDE_B]
 const DURATION = 4600 // ms from first line to arrival
 const LINE = 'Every road led us here'
 
@@ -38,6 +44,11 @@ const ROADS_TALL = [
 
 const shouldRun = () => typeof document !== 'undefined' && document.documentElement.classList.contains('is-loading')
 const clamp01 = (v) => Math.max(0, Math.min(1, v))
+const smooth = (a, b, v) => {
+  const t = clamp01((v - a) / (b - a))
+  return t * t * (3 - 2 * t)
+}
+const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
 
 export default function Loader() {
   const [active] = useState(shouldRun)
@@ -45,11 +56,12 @@ export default function Loader() {
   const [p, setP] = useState(0) // 0 → 1
   const [stage, setStage] = useState('on') // on → arrive → part → gone
   const raf = useRef(0)
+  const paths = useRef([])
   const timers = useRef([])
 
   useEffect(() => {
     if (!active) return
-    const preload = PHOTOS.map(
+    const preload = ALL.map(
       (ph) =>
         new Promise((res) => {
           const i = new Image()
@@ -93,8 +105,25 @@ export default function Loader() {
   if (!active || stage === 'gone') return null
 
   const count = Math.round(p * 26)
-  const photo = Math.min(PHOTOS.length - 1, Math.floor(p * PHOTOS.length))
+  const photo = p >= AWARDS_AT ? PHOTOS.length - 1 : Math.floor((p / AWARDS_AT) * (PHOTOS.length - 1))
   const lit = Math.round(clamp01((p - 0.15) / 0.75) * LINE.length)
+  const roads = tall ? ROADS_TALL : ROADS
+  const R = tall ? 74 : 54 // radius of a travelling photo, in stage units
+
+  // a photo riding a road: t = how far along (0 = off-screen edge, 1 = the medallion)
+  const rider = (ph, i, t, key) => {
+    const el = paths.current[i]
+    if (!ph || !el || t <= 0.02 || t >= 0.97) return null
+    const pt = el.getPointAtLength(t * el.getTotalLength())
+    const sc = 1 - 0.55 * smooth(0.55, 0.95, t)
+    const op = Math.min(1, t / 0.08) * (1 - smooth(0.78, 0.96, t))
+    return (
+      <g key={key} className="lg__rider" transform={`translate(${pt.x} ${pt.y}) scale(${sc})`} opacity={op}>
+        <image href={ph.thumb} x={-R} y={-R} width={R * 2} height={R * 2} preserveAspectRatio="xMidYMid slice" clipPath="url(#lgDot)" />
+        <circle r={R} className="lg__rider-rim" />
+      </g>
+    )
+  }
 
   return (
     <div className={`lg is-${stage}`} aria-hidden="true">
@@ -113,12 +142,16 @@ export default function Loader() {
               <stop offset="0.45" stopColor="#d4af37" />
               <stop offset="1" stopColor="#af8951" stopOpacity="0.15" />
             </radialGradient>
+            <clipPath id="lgDot">
+              <circle r={R} />
+            </clipPath>
           </defs>
-          {(tall ? ROADS_TALL : ROADS).map((d, i) => {
+          {roads.map((d, i) => {
             const f = clamp01(p * 1.18 - (i % 4) * 0.045)
             return (
               <path
                 key={i}
+                ref={(el) => (paths.current[i] = el)}
                 d={d}
                 pathLength="1"
                 className="lg__road"
@@ -126,6 +159,8 @@ export default function Loader() {
               />
             )
           })}
+          {roads.map((_, i) => rider(RIDE_B[i % RIDE_B.length], i, easeInOut(clamp01((p - 0.34 - (i % 4) * 0.035) / 0.56)), 'b' + i))}
+          {roads.map((_, i) => rider(RIDE_A[i % RIDE_A.length], i, clamp01(p * 1.18 - (i % 4) * 0.045), 'a' + i))}
         </svg>
 
         <div className="lg__medal">
