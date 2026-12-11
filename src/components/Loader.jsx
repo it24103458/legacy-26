@@ -10,7 +10,8 @@ import { getSoundState, play } from '../lib/sound.js'
    When the roads arrive, the memories give way to the trophy, and the night parts like a curtain. */
 
 // turn over inside the medallion — always ending on the awards themselves, just before the trophy appears
-const PHOTOS = pick(7, 31, 12, 53, 22, 66, 40, 2, 74, 45, 59, 18, 20)
+const FIRST = { id: 'first', thumb: asset('/brand/loader-first.webp'), w: 720, h: 1031 } // always the opening photo
+const PHOTOS = [FIRST, ...pick(31, 12, 53, 22, 66, 40, 2, 74, 45, 59, 18, 20)]
 const AWARDS_AT = 0.8 // the awards photo holds from here until the trophy
 const RIDE_A = pick(1, 14, 30, 42, 55, 68, 79, 21) // ride the tip of each road as it draws in
 const RIDE_B = pick(6, 13, 27, 36, 48, 57, 62, 71) // a second wave along the finished roads

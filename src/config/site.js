@@ -42,11 +42,14 @@ export const site = {
     closedMessage: 'Registrations for Legacy ’26 are now closed. Thank you for the overwhelming response.',
   },
 
-  // Footer credit line, like the AIESEC in SLIIT site. Leave people empty to hide the names.
+  // Footer credits — “Prepared by the IM Team of AIESEC in SLIIT” (the brand name is added after the line).
+  // Put each photo in public/people/ and set its path, e.g. photo: '/people/shenise.jpg'.
+  // Without a photo, the person’s initials show in the gold circle.
   credits: {
-    line: 'Prepared by the Legacy ’26 Organizing Committee',
+    line: 'Prepared by the IM Team of',
     people: [
-      // { name: 'Full Name', role: 'OCVP Marketing', photo: '/people/name.jpg' },
+      { name: 'Shenise Pronk', role: 'LCVP PR & IM 26.27', photo: '/people/shenise-pronk.webp' },
+      { name: 'Developer name', role: 'Developer', photo: '' }, // TODO: developer details to come
     ],
   },
 }
