@@ -127,36 +127,43 @@
   color: var(--muted);
 }
 .team__grid {
+  /* the president leads on their own, then the vice presidents in a gently staggered gallery */
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4vh 14vw;
-  max-width: 1000px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7vh clamp(18px, 2.6vw, 44px);
+  max-width: 1240px;
   margin: 0 auto;
 }
 .mem {
   display: grid;
   justify-items: center;
+  align-content: start;
   text-align: center;
-  width: min(100%, 380px);
-}
-.mem:nth-child(odd) {
-  justify-self: start;
-}
-.mem:nth-child(even) {
-  justify-self: end;
+  width: 100%;
 }
 .mem--low {
-  margin-top: 22vh;
+  margin-top: 0;
+}
+.mem:first-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 380px);
+  margin-bottom: 3vh;
+}
+/* 4 columns: columns 2 and 4 sit a little lower */
+.mem:nth-child(4n + 3),
+.mem:nth-child(4n + 5) {
+  margin-top: 8vh;
 }
 .mem .portrait {
   width: 100%;
   box-shadow: 0 30px 60px rgba(10, 15, 51, 0.16);
 }
 .mem__name {
-  margin: 26px 0 0;
+  margin: 22px 0 0;
   font-family: var(--f-display);
   font-weight: 400;
-  font-size: clamp(22px, 2vw, 30px);
+  font-size: clamp(17px, 1.45vw, 22px);
   line-height: 1.1;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -173,16 +180,22 @@
   color: var(--muted);
 }
 .mem__port {
+  max-width: 19em;
   margin: 6px 0 0;
   font-family: var(--f-serif);
   font-style: italic;
-  font-size: 17px;
+  font-size: 15px;
+  line-height: 1.45;
   color: var(--bronze);
 }
 .mem__social {
   display: flex;
   gap: 8px;
   margin: 14px 0 0;
+}
+/* the president’s card stays larger */
+.mem:first-child .mem__name {
+  font-size: clamp(22px, 2vw, 30px);
 }
 .mem__social a {
   width: 36px;
@@ -196,15 +209,39 @@
   font-weight: 800;
   text-decoration: none;
 }
+@media (max-width: 1100px) {
+  .team__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .mem:nth-child(4n + 3),
+  .mem:nth-child(4n + 5) {
+    margin-top: 0;
+  }
+  /* 3 columns: the middle column sits lower */
+  .mem:nth-child(3n + 3) {
+    margin-top: 7vh;
+  }
+}
 @media (max-width: 760px) {
   .team__head {
     grid-template-columns: 1fr;
   }
   .team__grid {
-    gap: 6vh 5vw;
+    grid-template-columns: 1fr 1fr;
+    gap: 5vh 5vw;
   }
-  .mem--low {
-    margin-top: 10vh;
+  .mem:nth-child(3n + 3) {
+    margin-top: 0;
+  }
+  /* 2 columns: the right column sits lower */
+  .mem:nth-child(2n + 3) {
+    margin-top: 6vh;
+  }
+  .mem:first-child {
+    width: min(78%, 320px);
+  }
+  .mem__port {
+    font-size: 13px;
   }
   .mem__name {
     font-size: 17px;
