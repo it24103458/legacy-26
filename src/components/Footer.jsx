@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { TLink } from './Transition.jsx'
 import { AwardsLink } from './Nav.jsx'
+import { footer as f } from '../config/footer.js'
 import { site } from '../config/site.js'
 import { scrollToTop } from '../lib/scroll.js'
 import { asset } from '../lib/asset.js'
@@ -12,35 +13,76 @@ const Aiesec = () => (
   </span>
 )
 
-const Instagram = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-    <circle cx="12" cy="12" r="4" />
-    <circle cx="17.3" cy="6.7" r="0.6" className="fill" />
-  </svg>
-)
-const Globe = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="8.5" />
-    <path d="M3.5 12h17M12 3.5c2.4 2.5 3.6 5.3 3.6 8.5s-1.2 6-3.6 8.5c-2.4-2.5-3.6-5.3-3.6-8.5s1.2-6 3.6-8.5z" />
-  </svg>
-)
+/** One numbered row: number · title · arrow that slides in on hover (from the AIESEC in SLIIT footer). */
+function FLink({ l, i }) {
+  const inner = (ext) => (
+    <>
+      <span className="sf-row__n" aria-hidden="true">
+        {String(i + 1).padStart(2, '0')}
+      </span>
+      <span className="sf-row__t">{l.label}</span>
+      <span className="sf-row__a" aria-hidden="true">
+        {ext ? '↗' : '→'}
+      </span>
+    </>
+  )
+  if (l.awards) return <AwardsLink className="sf-row">{inner(!!site.links.awardsForm)}</AwardsLink>
+  if (l.href)
+    return (
+      <a className="sf-row" href={l.href} target="_blank" rel="noopener noreferrer" aria-label={`${l.label} (opens in a new tab)`}>
+        {inner(true)}
+      </a>
+    )
+  return (
+    <TLink className="sf-row" to={l.to}>
+      {inner(false)}
+    </TLink>
+  )
+}
+
+function Credits({ data }) {
+  if (!data || !data.people || !data.people.length) return null
+  return (
+    <section className="cr" aria-label="Website credits">
+      <p className="cr__line">
+        {data.line} <Aiesec />
+      </p>
+      <ul className="cr__people">
+        {data.people.map((p) => (
+          <li className="cr-p" key={p.name}>
+            <span className="cr-p__ph">
+              {p.image ? (
+                <img src={asset(p.image)} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <circle cx="24" cy="18" r="7" />
+                  <path d="M11 39c1.4-7 6.4-11 13-11s11.6 4 13 11" />
+                </svg>
+              )}
+            </span>
+            <span className="cr-p__text">
+              <span className="cr-p__name">{p.name}</span>
+              <span className="cr-p__role">{p.role}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
 /**
- * Footer — a centred closing invitation, a gold divider with the trophy, then three columns
- * (Legacy · Explore · Connect), the bottom line and the credits for the team behind the site.
- * Navy and gold, with a fine art-deco border along the top and silk fading in at the foot.
+ * Footer — the AIESEC in SLIIT website footer (call to action, three numbered link columns, logos,
+ * bottom bar and credits), in the Legacy navy and gold, with a fine art-deco border along the top.
+ * All words, links, logos and credits live in src/config/footer.js.
  */
 export default function Footer() {
-  const { credits } = site
   const root = useRef(null)
   const [inView, setInView] = useState(false)
 
   useEffect(() => {
     const el = root.current
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setInView(true), io.disconnect()), {
-      rootMargin: '0px 0px -10% 0px',
-    })
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setInView(true), io.disconnect()), { threshold: 0.1 })
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -51,81 +93,56 @@ export default function Footer() {
       <div className="sf__silk" aria-hidden="true" />
 
       <div className="sf__inner">
-        {/* the closing invitation */}
-        <div className="sf-hero">
-          <p className="sf-kicker">{site.tagline}</p>
-          <p className="sf-big">
-            Be there <em>on the night</em>
-          </p>
-          <p className="sf-lead">
-            Legacy ’26 is the <Aiesec /> award ceremony — a night for the moments that made us and the people who
-            shaped us. Take your seat with us.
-          </p>
-          <div className="sf-ctas">
-            <TLink to="/register" className="btn btn--gold">
-              Register now <span aria-hidden="true">↗</span>
-            </TLink>
-            <AwardsLink className="btn btn--ghost">Apply for an award</AwardsLink>
+        <div className="sf-top">
+          <div>
+            <p className="sf-kicker">{f.kicker}</p>
+            <p className="sf-big">
+              <b>{f.big.bold}</b> <em>{f.big.light}</em>
+            </p>
           </div>
-        </div>
-
-        <div className="sf-divider" aria-hidden="true">
-          <i />
-          <img src={asset('/brand/legacy-logo2.webp')} alt="" />
-          <i />
+          <TLink className="sf-btn" to={f.cta.to}>
+            <span className="sf-btn__arrow" aria-hidden="true">
+              →
+            </span>
+            <span className="sf-btn__label">{f.cta.label}</span>
+          </TLink>
         </div>
 
         <div className="sf-cols">
-          <div className="sf-col sf-col--brand">
-            <TLink to="/" className="sf-brand" aria-label="Legacy ’26 home">
-              <img src={asset('/brand/legacy-logo2.webp')} alt="" width="900" height="888" />
-              <span>
-                Legacy <em>’26</em>
-              </span>
-            </TLink>
-            <p>
-              The stories that stay — presented by <Aiesec />.
-            </p>
-          </div>
-
-          <nav className="sf-col" aria-label="Explore">
-            <h2 className="sf-col__t">
-              <span>Explore</span>
-            </h2>
-            <ul className="sf-links">
-              <li><TLink to="/">Home</TLink></li>
-              <li><TLink to="/awards">Awards</TLink></li>
-              <li><TLink to="/people">The people</TLink></li>
-              <li><TLink to="/memories">Memories</TLink></li>
-              <li><TLink to="/register">Register</TLink></li>
-              <li><AwardsLink>Apply</AwardsLink></li>
-            </ul>
-          </nav>
-
-          <div className="sf-col">
-            <h2 className="sf-col__t">
-              <span>Connect</span>
-            </h2>
-            <div className="sf-social">
-              <a href={site.links.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram · @lc_sliit (opens in a new tab)">
-                <Instagram />
-              </a>
-              <a href={site.links.mainSite} target="_blank" rel="noopener noreferrer" aria-label="AIESEC in SLIIT website (opens in a new tab)">
-                <Globe />
-              </a>
-            </div>
-            <div className="sf-by">
-              <span className="sf-by__t">Presented by</span>
-              <a className="sf-by__lc" href={site.links.mainSite} target="_blank" rel="noopener noreferrer" aria-label="AIESEC in SLIIT (opens in a new tab)">
-                <img src={asset('/brand/aiesec-sliit-white.png')} alt="" width="1200" height="354" />
-              </a>
-              <span className="sf-by__rule" aria-hidden="true" />
-              <a className="sf-by__ai" href="https://aiesec.org" target="_blank" rel="noopener noreferrer" aria-label="AIESEC (opens in a new tab)">
-                <img src={asset('/brand/aiesec-logo.png')} alt="" width="1265" height="259" />
-              </a>
-            </div>
-          </div>
+          {f.columns.map((c) => (
+            <nav className="sf-col" key={c.title} aria-label={c.title}>
+              <h2 className="sf-col__t">{c.title === 'AIESEC in SLIIT' ? <Aiesec /> : c.title}</h2>
+              <ul>
+                {c.links.map((l, i) => (
+                  <li key={l.label}>
+                    <FLink l={l} i={i} />
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
+
+        {f.showWord && (
+          <p className="sf-word" aria-hidden="true">
+            {f.word.split(' ').map((w, i) => (i === 1 ? <em key={i}>{w}</em> : <span key={i}>{w}</span>))}
+          </p>
+        )}
+
+        <div className="sf-logos">
+          <TLink className="sf-logo sf-logo--legacy" to={f.logos.legacy.to} aria-label={f.logos.legacy.label}>
+            <img src={asset(f.logos.legacy.src)} alt="" width={f.logos.legacy.width} height={f.logos.legacy.height} loading="lazy" />
+          </TLink>
+          <span className="sf-logos__rule" aria-hidden="true" />
+          <a className="sf-logo sf-logo--lc" href={f.logos.entity.href} target="_blank" rel="noopener noreferrer" aria-label={`${f.logos.entity.label} (opens in a new tab)`}>
+            <img src={asset(f.logos.entity.src)} alt="" width={f.logos.entity.width} height={f.logos.entity.height} loading="lazy" />
+          </a>
+          <span className="sf-logos__rule" aria-hidden="true" />
+          <a className="sf-logo sf-logo--ai" href={f.logos.aiesec.href} target="_blank" rel="noopener noreferrer" aria-label={`${f.logos.aiesec.label} (opens in a new tab)`}>
+            <img src={asset(f.logos.aiesec.src)} alt="" width={f.logos.aiesec.width} height={f.logos.aiesec.height} loading="lazy" />
+          </a>
+        </div>
+        <p className="sf-logos__note">{f.note}</p>
 
         <div className="sf-bottom">
           <span>
@@ -136,36 +153,7 @@ export default function Footer() {
           </a>
         </div>
 
-        {credits.people.length > 0 && (
-          <section className="cr" aria-label="Website credits">
-            <p className="cr__line">
-              {credits.line} <Aiesec />
-            </p>
-            <ul className="cr__people">
-              {credits.people.map((p) => (
-                <li className="cr-p" key={p.role + p.name}>
-                  <span className="cr-p__ph">
-                    {p.photo ? (
-                      <img src={asset(p.photo)} alt="" />
-                    ) : (
-                      <i>
-                        {p.name
-                          .split(' ')
-                          .map((w) => w[0])
-                          .slice(0, 2)
-                          .join('')}
-                      </i>
-                    )}
-                  </span>
-                  <span className="cr-p__text">
-                    <span className="cr-p__name">{p.name}</span>
-                    <span className="cr-p__role">{p.role}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <Credits data={f.credits} />
       </div>
     </footer>
   )

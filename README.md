@@ -33,8 +33,9 @@ Add `?noloader` to the URL to skip the opening loader while you work. The loader
 
 | File                           | For                                                                              |
 | ------------------------------ | -------------------------------------------------------------------------------- |
-| `src/config/site.js`           | Event date (enables the countdown), venue, **awards Google Form link**, awards deadline/categories, **registration endpoint**, opening/closing registrations, footer credits |
+| `src/config/site.js`           | Event date (enables the countdown), venue, **awards Google Form link**, awards deadline/categories, **registration endpoint**, opening/closing registrations |
 | `src/config/registration.js`   | The registration questions (from *LEGACY 26 – Registration form.docx*), event details and contacts |
+| `src/config/footer.js`         | Footer words, links, logos and credits (based on the AIESEC in SLIIT site footer) |
 | `src/config/people.js`         | EB / OC names, roles, portfolios, photos, socials                                |
 | `public/people/`               | Team portraits (portrait 4:5 works best)                                         |
 
