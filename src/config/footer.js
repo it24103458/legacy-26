@@ -55,7 +55,7 @@ export const footer = {
     line: 'Prepared by the IM Team of',
     people: [
       { name: 'Shenise Pronk', role: 'LCVP PR & IM 26.27', image: '/people/shenise-round.webp' },
-      { name: 'Adeesha Akeeth', role: 'Developer', image: '/people/adeesha-round.webp' },
+      { name: 'Basidh Nizam', role: 'Developer', image: '/people/basidh-round.webp' },
     ],
   },
 }
