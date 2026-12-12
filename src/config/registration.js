@@ -60,7 +60,7 @@ export const registrationForm = {
   contacts: [
     { name: 'Deenadani', phone: '0777383275', photo: '/people/deenadani-round.webp' },
     { name: 'Nimnadi', phone: '0769972699', photo: '/people/nimnadi-round.webp' },
-    { name: 'Tedini', phone: '0704367923', photo: '' },
+    { name: 'Tedini', phone: '0704367923', photo: '/people/tedini-round.webp' },
   ],
 
   sections: [
