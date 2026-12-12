@@ -56,10 +56,11 @@ export const registrationForm = {
     { label: 'Delegates check-in', value: '5.30 pm – 6.30 pm' },
     { label: 'Dress code', value: 'Gala night — elegant dresses for girls, formal attire for boys' },
   ],
+  // “More info” contacts — each opens a WhatsApp chat. Round photos (square, ~240 px) go in public/people/.
   contacts: [
-    { name: 'Deenadani', phone: '0777383275' },
-    { name: 'Nimnadi', phone: '0769972699' },
-    { name: 'Tedini', phone: '0704367923' },
+    { name: 'Deenadani', phone: '0777383275', photo: '/people/deenadani-round.webp' },
+    { name: 'Nimnadi', phone: '0769972699', photo: '/people/nimnadi-round.webp' },
+    { name: 'Tedini', phone: '0704367923', photo: '' },
   ],
 
   sections: [

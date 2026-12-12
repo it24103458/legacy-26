@@ -9,6 +9,17 @@ import { scrollToEl } from '../lib/scroll.js'
 import { asset } from '../lib/asset.js'
 
 const allFields = form.sections.flatMap((s) => s.fields)
+
+/** A WhatsApp chat link for a Sri Lankan number, e.g. 0777383275 → https://wa.me/94777383275 */
+const waLink = (phone) => {
+  const d = String(phone).replace(/\D/g, '')
+  return `https://wa.me/${d.startsWith('0') ? '94' + d.slice(1) : d}`
+}
+const WhatsAppIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M12 2.2A9.8 9.8 0 0 0 3.6 17l-1.4 4.8 4.9-1.3A9.8 9.8 0 1 0 12 2.2Zm0 17.9c-1.5 0-3-.4-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.1 8.1 0 1 1 12 20.1Zm4.5-6c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3.9 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z" />
+  </svg>
+)
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 /**
@@ -387,14 +398,33 @@ export default function Register() {
                 ))}
               </dl>
               {form.contacts?.length > 0 && (
-                <p className="reg-info__contacts">
-                  <span>More info</span>
-                  {form.contacts.map((c) => (
-                    <a key={c.phone} href={`tel:${c.phone}`}>
-                      {c.name} · {c.phone}
-                    </a>
-                  ))}
-                </p>
+                <div className="reg-info__contacts">
+                  <span className="reg-info__more">More info · chat on WhatsApp</span>
+                  <ul>
+                    {form.contacts.map((c) => (
+                      <li key={c.phone}>
+                        <a
+                          className="reg-contact"
+                          href={waLink(c.phone)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Chat with ${c.name} on WhatsApp (${c.phone})`}
+                        >
+                          <span className="reg-contact__ph">
+                            {c.photo ? <img src={asset(c.photo)} alt="" loading="lazy" /> : <i>{c.name[0]}</i>}
+                          </span>
+                          <span className="reg-contact__text">
+                            <b>{c.name}</b>
+                            <small>{c.phone}</small>
+                          </span>
+                          <span className="reg-contact__wa" aria-hidden="true">
+                            <WhatsAppIcon />
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </aside>
           )}

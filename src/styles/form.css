@@ -55,29 +55,93 @@
   color: var(--ink);
 }
 .reg-info__contacts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 18px;
-  margin: 18px 0 0;
-  padding-top: 16px;
+  margin: 20px 0 0;
+  padding-top: 18px;
   border-top: 1px solid rgba(212, 175, 55, 0.2);
-  font-size: 13px;
 }
-.reg-info__contacts span {
+.reg-info__more {
+  display: block;
+  margin-bottom: 12px;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: rgba(239, 223, 174, 0.6);
 }
-.reg-info__contacts a {
+.reg-info__contacts ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reg-contact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 14px 6px 6px;
+  border-radius: 40px;
   color: var(--ink);
   text-decoration: none;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.4);
+  transition: background 0.3s;
 }
-.reg-info__contacts a:hover {
+.reg-contact:hover,
+.reg-contact:focus-visible {
+  background: rgba(212, 175, 55, 0.1);
+}
+.reg-contact__ph {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #18215d, #070b2b);
+  box-shadow: 0 0 0 2px #0e1546, 0 0 0 3px rgba(212, 175, 55, 0.7);
+  font-family: var(--f-display);
+  font-size: 18px;
+  color: var(--gold);
+}
+.reg-contact__ph i {
+  font-style: normal;
+}
+.reg-contact__ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.reg-contact__text {
+  display: grid;
+  gap: 2px;
+}
+.reg-contact__text b {
+  font-size: 15px;
+}
+.reg-contact__text small {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(239, 223, 174, 0.65);
+}
+.reg-contact__wa {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(212, 175, 55, 0.14);
   color: var(--gold-hi);
+  transition: background 0.3s, color 0.3s;
+}
+.reg-contact__wa svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+.reg-contact:hover .reg-contact__wa {
+  background: var(--gold);
+  color: var(--night);
 }
 @media (max-width: 760px) {
   .reg-info dl {
