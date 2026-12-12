@@ -1163,7 +1163,7 @@ html.is-loading .hd {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  padding: 0 0.06em 0.14em 0;
+  padding: 0 0.06em 0.24em 0;
 }
 
 /* the split button: arrow block + label (as on the AIESEC in SLIIT site) */

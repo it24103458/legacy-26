@@ -752,7 +752,8 @@ html.is-loading .ih-pop {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  padding: 0 0.1em 0.06em;
+  padding: 0 0.1em 0.24em; /* room for descenders (p) inside the gradient */
+  margin-bottom: -0.18em;
 }
 .ways__deck {
   --w: clamp(230px, 21vw, 320px);

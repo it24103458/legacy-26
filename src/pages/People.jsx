@@ -87,7 +87,7 @@ export default function People() {
             {group.groups ? (
               // grouped by area: a heading per area, its people centred beneath
               group.groups.map((g, gi) => (
-                <div className={`team__area ${gi === 0 ? 'team__area--lead' : ''}`} key={g.title}>
+                <div className={`team__area ${g.lead ? 'team__area--lead' : ''} ${gi === 0 ? 'team__area--first' : ''}`} key={g.title}>
                   <Reveal as="h3" className="team__area-t">
                     <span>{g.title}</span>
                   </Reveal>

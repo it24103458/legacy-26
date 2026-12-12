@@ -50,7 +50,9 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  padding-right: 0.06em;
+  /* the gradient only paints inside the box: extend it below the baseline so descenders (p, y, g) stay gold */
+  padding: 0 0.06em 0.24em 0.04em;
+  margin: 0 -0.06em -0.24em -0.04em;
 }
 .page-hero__lead {
   max-width: 640px;
@@ -260,7 +262,7 @@
   margin: 0 auto;
   padding-top: clamp(56px, 9vh, 96px);
 }
-.team__area--lead {
+.team__area--first {
   padding-top: 0;
 }
 .team__area-t {
