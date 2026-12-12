@@ -129,12 +129,21 @@
   color: var(--muted);
 }
 .team__grid {
-  /* the president leads on their own, then the vice presidents in a gently staggered gallery */
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 7vh clamp(18px, 2.6vw, 44px);
+  /* the president leads on their own, then the vice presidents in a gently staggered gallery.
+     A wrapping row (not a grid) so a part-filled last row sits centred. */
+  --cols: 4;
+  --gx: clamp(18px, 2.6vw, 44px);
+  --lead-w: min(100%, 380px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 7vh var(--gx);
   max-width: 1240px;
   margin: 0 auto;
+}
+.team__grid > .mem {
+  width: calc((100% - (var(--cols) - 1) * var(--gx)) / var(--cols));
 }
 .mem {
   display: grid;
@@ -146,11 +155,10 @@
 .mem--low {
   margin-top: 0;
 }
-.mem:first-child {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: min(100%, 380px);
-  margin-bottom: 3vh;
+.team__grid > .mem:first-child {
+  /* fills its own line, centred */
+  width: var(--lead-w);
+  margin: 0 calc((100% - var(--lead-w)) / 2) 3vh;
 }
 /* 4 columns: columns 2 and 4 sit a little lower */
 .mem:nth-child(4n + 3),
@@ -213,7 +221,7 @@
 }
 @media (max-width: 1100px) {
   .team__grid {
-    grid-template-columns: repeat(3, 1fr);
+    --cols: 3;
   }
   .mem:nth-child(4n + 3),
   .mem:nth-child(4n + 5) {
@@ -229,8 +237,10 @@
     grid-template-columns: 1fr;
   }
   .team__grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 5vh 5vw;
+    --cols: 2;
+    --gx: 5vw;
+    --lead-w: min(78%, 320px);
+    gap: 5vh var(--gx);
   }
   .mem:nth-child(3n + 3) {
     margin-top: 0;
@@ -238,9 +248,6 @@
   /* 2 columns: the right column sits lower */
   .mem:nth-child(2n + 3) {
     margin-top: 6vh;
-  }
-  .mem:first-child {
-    width: min(78%, 320px);
   }
   .mem__port {
     font-size: 13px;
