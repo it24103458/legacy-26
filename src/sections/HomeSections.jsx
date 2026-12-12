@@ -375,7 +375,9 @@ export function Relive() {
 
 /* ── People preview ── */
 export function PeoplePreview() {
-  const eb = people.eb.members.slice(0, 3)
+  // the middle card sits on top, so the president (first in the list) goes in the middle
+  const [lead, ...rest] = people.eb.members
+  const eb = [rest[0], lead, rest[1]].filter(Boolean)
   const oc = people.oc.members.slice(0, 3)
   return (
     <section className="pp" id="people" aria-labelledby="pp-t">
