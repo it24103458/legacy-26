@@ -84,11 +84,27 @@ export default function People() {
                 {line}
               </Reveal>
             </div>
-            <div className="team__grid">
-              {group.members.map((m, i) => (
-                <Member m={m} i={i} key={i} />
-              ))}
-            </div>
+            {group.groups ? (
+              // grouped by area: a heading per area, its people centred beneath
+              group.groups.map((g, gi) => (
+                <div className={`team__area ${gi === 0 ? 'team__area--lead' : ''}`} key={g.title}>
+                  <Reveal as="h3" className="team__area-t">
+                    <span>{g.title}</span>
+                  </Reveal>
+                  <div className="team__row">
+                    {g.members.map((m, i) => (
+                      <Member m={m.portfolio === g.title ? { ...m, portfolio: '' } : m} i={i} key={m.name} />
+                    ))}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="team__grid">
+                {group.members.map((m, i) => (
+                  <Member m={m} i={i} key={i} />
+                ))}
+              </div>
+            )}
           </div>
         </section>
       ))}

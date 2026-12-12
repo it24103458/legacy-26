@@ -13,6 +13,76 @@
 
 const slot = (role, portfolio = '') => ({ name: '', role, portfolio, photo: '' })
 
+// Legacy ’26 Organizing Committee, by area — from the Master Tracker (roles) and the OC KAIROS HR tool (photos).
+// The People page shows each area under its own heading, in this order. Entries with photo: '' show the gold placeholder.
+const OC_GROUPS = [
+  {
+    title: 'Organizing Committee President',
+    members: [
+      { name: 'Alex Dinith', role: 'Organizing Committee President', portfolio: '', photo: '/people/oc-alex.webp' },
+    ],
+  },
+  {
+    title: 'Event Managers',
+    members: [
+      { name: 'Dinadi Jayathilake', role: 'Event Manager', portfolio: 'LCVP Talent Management', photo: '/people/oc-dinadi.webp' },
+      { name: 'Dinidi Senanayake', role: 'Event Manager', portfolio: 'LCVP iGV International Relations & Matching', photo: '/people/oc-dinidi.webp' },
+      { name: 'Minadi Athukorala', role: 'Event Manager', portfolio: 'LCVP Expansion Management', photo: '/people/oc-minadi.webp' },
+    ],
+  },
+  {
+    title: 'Partnership Development',
+    members: [
+      { name: 'Adeeba Saadha', role: 'OC Vice President', portfolio: 'Partnership Development', photo: '/people/oc-adeeba.webp' },
+      { name: 'Radin Sathsara', role: 'OC Vice President', portfolio: 'Partnership Development', photo: '/people/oc-radin.webp' },
+      { name: 'Sudharshan Abilash', role: 'OC Vice President', portfolio: 'Partnership Development', photo: '/people/oc-abilash.webp' },
+      { name: 'Mumtaz Ameer', role: 'OC Vice President', portfolio: 'Partnership Development', photo: '/people/oc-mumtaz.webp' },
+      { name: 'Senadha Weerasooriya', role: 'OC Vice President', portfolio: 'Partnership Development', photo: '/people/oc-senadha.webp' },
+      { name: 'Disara Wijesundara', role: 'OC Vice President', portfolio: 'Partnership Development', photo: '/people/oc-disara.webp' },
+    ],
+  },
+  {
+    title: 'Delegates & Events',
+    members: [
+      { name: 'Tedini Milanga', role: 'OC Vice President', portfolio: 'Delegates & Events', photo: '/people/oc-tedini.webp' },
+      { name: 'Ishodya Nimnadi', role: 'OC Vice President', portfolio: 'Delegates & Events', photo: '/people/oc-nimnadi.webp' },
+      { name: 'Deenadani Weerasinghe', role: 'OC Vice President', portfolio: 'Delegates & Events', photo: '/people/oc-deenadani.webp' },
+    ],
+  },
+  {
+    title: 'Marketing',
+    members: [
+      { name: 'Januth Chathumina', role: 'OC Vice President', portfolio: 'Marketing', photo: '/people/oc-januth.webp' },
+      { name: 'Sahathma Dassanayake', role: 'OC Vice President', portfolio: 'Marketing', photo: '/people/oc-sahathma.webp' },
+      { name: 'Tareesh Deepak', role: 'OC Vice President', portfolio: 'Marketing', photo: '/people/oc-tareesh.webp' },
+      { name: 'Buhuni Levanya', role: 'OC Vice President', portfolio: 'Marketing', photo: '/people/oc-buhuni.webp' },
+    ],
+  },
+  {
+    title: 'Logistics',
+    members: [
+      { name: 'Umesh Madhew', role: 'OC Vice President', portfolio: 'Logistics', photo: '/people/oc-umesh.webp' },
+      { name: 'Vidun Jayathilake', role: 'OC Vice President', portfolio: 'Logistics', photo: '/people/oc-vidun.webp' },
+      { name: 'Viraj Sampath', role: 'OC Vice President', portfolio: 'Logistics', photo: '/people/oc-viraj.webp' },
+      { name: 'Kavithaki Dinadi', role: 'OC Vice President', portfolio: 'Logistics', photo: '/people/oc-kavithaki.webp' },
+    ],
+  },
+  {
+    title: 'Events',
+    members: [
+      { name: 'Oneli Thesansa', role: 'OC Vice President', portfolio: 'Events', photo: '/people/oc-oneli.webp' },
+      { name: 'Basidh Nizam', role: 'OC Vice President', portfolio: 'Events', photo: '/people/oc-basidh.webp' },
+      { name: 'Senul Mintharu', role: 'OC Vice President', portfolio: 'Events', photo: '/people/oc-senul.webp' },
+    ],
+  },
+  {
+    title: 'Finance',
+    members: [
+      { name: 'Amandi Weerakoon', role: 'OC Vice President', portfolio: 'Finance', photo: '/people/oc-amandi.webp' },
+    ],
+  },
+]
+
 export const people = {
   // AIESEC in SLIIT Executive Board 26.27 — names, roles and links as on aiesec-in-sliit.vercel.app/executive-board
   eb: {
@@ -149,37 +219,10 @@ export const people = {
       },
     ],
   },
-  // Legacy ’26 Organizing Committee — from the Master Tracker (roles) and the OC KAIROS HR tool (photos).
-  // Entries with photo: '' show the gold placeholder until their photo is shared.
   oc: {
     title: 'Organizing Committee',
     kicker: 'The ones who made it real',
-    members: [
-      { name: 'Alex Dinith', role: 'Organizing Committee President', portfolio: '', photo: '/people/oc-alex.webp' },
-      { name: 'Dinadi Jayathilake', role: 'Event Manager', portfolio: 'LCVP Talent Management', photo: '/people/oc-dinadi.webp' },
-      { name: 'Dinidi Senanayake', role: 'Event Manager', portfolio: 'LCVP iGV International Relations & Matching', photo: '/people/oc-dinidi.webp' },
-      { name: 'Minadi Athukorala', role: 'Event Manager', portfolio: 'LCVP Expansion Management', photo: '/people/oc-minadi.webp' },
-      { name: 'Adeeba Saadha', role: 'OC Vice President', portfolio: 'Partnership Development', photo: '' },
-      { name: 'Radin Sathsara', role: 'OC Vice President', portfolio: 'Partnership Development', photo: '/people/oc-radin.webp' },
-      { name: 'Sudharshan Abilash', role: 'OC Vice President', portfolio: 'Partnership Development', photo: '/people/oc-abilash.webp' },
-      { name: 'Mumtaz Ameer', role: 'OC Vice President', portfolio: 'Partnership Development', photo: '/people/oc-mumtaz.webp' },
-      { name: 'Senadha Weerasooriya', role: 'OC Vice President', portfolio: 'Partnership Development', photo: '/people/oc-senadha.webp' },
-      { name: 'Disara Wijesundara', role: 'OC Vice President', portfolio: 'Partnership Development', photo: '/people/oc-disara.webp' },
-      { name: 'Tedini Milanga', role: 'OC Vice President', portfolio: 'Delegates & Events', photo: '/people/oc-tedini.webp' },
-      { name: 'Ishodya Nimnadi', role: 'OC Vice President', portfolio: 'Delegates & Events', photo: '/people/oc-nimnadi.webp' },
-      { name: 'Deenadani Weerasinghe', role: 'OC Vice President', portfolio: 'Delegates & Events', photo: '/people/oc-deenadani.webp' },
-      { name: 'Januth Chathumina', role: 'OC Vice President', portfolio: 'Marketing', photo: '' },
-      { name: 'Sahathma Dassanayake', role: 'OC Vice President', portfolio: 'Marketing', photo: '/people/oc-sahathma.webp' },
-      { name: 'Tareesh Deepak', role: 'OC Vice President', portfolio: 'Marketing', photo: '/people/oc-tareesh.webp' },
-      { name: 'Buhuni Levanya', role: 'OC Vice President', portfolio: 'Marketing', photo: '/people/oc-buhuni.webp' },
-      { name: 'Umesh Madhew', role: 'OC Vice President', portfolio: 'Logistics', photo: '/people/oc-umesh.webp' },
-      { name: 'Vidun Jayathilake', role: 'OC Vice President', portfolio: 'Logistics', photo: '/people/oc-vidun.webp' },
-      { name: 'Viraj Sampath', role: 'OC Vice President', portfolio: 'Logistics', photo: '/people/oc-viraj.webp' },
-      { name: 'Kavithaki Dinadi', role: 'OC Vice President', portfolio: 'Logistics', photo: '/people/oc-kavithaki.webp' },
-      { name: 'Oneli Thesansa', role: 'OC Vice President', portfolio: 'Events', photo: '/people/oc-oneli.webp' },
-      { name: 'Basidh Nizam', role: 'OC Vice President', portfolio: 'Events', photo: '/people/oc-basidh.webp' },
-      { name: 'Senul Mintharu', role: 'OC Vice President', portfolio: 'Events', photo: '/people/oc-senul.webp' },
-      { name: 'Amandi Weerakoon', role: 'OC Vice President', portfolio: 'Finance', photo: '' },
-    ],
+    groups: OC_GROUPS,
+    members: OC_GROUPS.flatMap((g) => g.members),
   },
 }

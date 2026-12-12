@@ -254,6 +254,79 @@
   }
 }
 
+/* the Organizing Committee, area by area */
+.team__area {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-top: clamp(56px, 9vh, 96px);
+}
+.team__area--lead {
+  padding-top: 0;
+}
+.team__area-t {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-width: 760px;
+  margin: 0 auto clamp(28px, 4.5vh, 48px);
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(20px, 1.9vw, 28px);
+  text-align: center;
+  color: var(--gold);
+}
+.team__area-t::before,
+.team__area-t::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.6));
+}
+.team__area-t::after {
+  background: linear-gradient(270deg, transparent, rgba(212, 175, 55, 0.6));
+}
+.team__area-t span {
+  flex: none;
+  max-width: 80%;
+}
+.team__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6vh clamp(18px, 2.6vw, 44px);
+}
+/* inside an area every card is the same size, in a straight row (no stagger, no featured card) */
+.team__row .mem,
+.team__row .mem:first-child,
+.team__row .mem:nth-child(n) {
+  grid-column: auto;
+  width: clamp(200px, 21vw, 272px);
+  margin: 0;
+}
+.team__area--lead .team__row .mem {
+  width: min(100%, 360px);
+}
+.team__row .mem:first-child .mem__name {
+  font-size: clamp(17px, 1.45vw, 22px);
+}
+.team__area--lead .team__row .mem .mem__name {
+  font-size: clamp(22px, 2vw, 30px);
+}
+@media (max-width: 760px) {
+  .team__row {
+    gap: 5vh 4vw;
+  }
+  .team__row .mem,
+  .team__row .mem:first-child,
+  .team__row .mem:nth-child(n) {
+    width: calc(50% - 2vw);
+  }
+  .team__area--lead .team__row .mem {
+    width: min(78%, 320px);
+  }
+}
+
 /* ═══════════════ PAGE END (shared) ═══════════════ */
 .page-end {
   position: relative;
