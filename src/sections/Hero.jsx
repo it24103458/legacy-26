@@ -5,6 +5,7 @@ import { gsap, scrollToEl } from '../lib/scroll.js'
 import { memories } from '../lib/memories.js'
 import { site } from '../config/site.js'
 import { asset } from '../lib/asset.js'
+import { focalOf } from '../data/focal.js'
 
 /* Like the AIESEC in SLIIT hero: drifting columns of real photos around a
    centre card. Scrolling opens the card into a full-screen portal — here it
@@ -71,6 +72,32 @@ export default function Hero() {
           const amp = i === mid ? 26 : 16 + (i % 3) * 4
           gsap.fromTo(t, { yPercent: dir < 0 ? 0 : -amp }, { yPercent: dir < 0 ? -amp : 0, ease: 'none', scrollTrigger: st })
         })
+
+        // phones: the middle column peeks out in the thin band between the header and the card. Line it up so
+        // the face of the photo there sits in the middle of that band, instead of a body with its head cut off
+        // under the header (layout maths, so the intro animation doesn't affect it).
+        const alignMid = () => {
+          const t = tracks[mid]
+          if (!t) return
+          gsap.set(t, { y: 0 })
+          if (tracks.length !== 3) return
+          const vh = window.innerHeight
+          const ch = parseFloat(getComputedStyle(root.current).getPropertyValue('--ch')) || 62 // card height, vh
+          const bandTop = document.querySelector('.hd')?.offsetHeight || 64
+          const bandBottom = (vh - (vh * ch) / 100) / 2
+          const target = (bandTop + bandBottom) / 2
+          const shift = (t.parentElement?.offsetTop || 0) + ((gsap.getProperty(t, 'yPercent') || 0) / 100) * t.offsetHeight
+          for (const f of t.querySelectorAll('.ih__ph')) {
+            const top = f.offsetTop + shift
+            if (top + f.offsetHeight > bandTop + 20) {
+              const face = top + (focalOf(Number(f.dataset.id))[1] / 100) * f.offsetHeight
+              gsap.set(t, { y: target - face })
+              break
+            }
+          }
+        }
+        alignMid()
+        window.addEventListener('resize', alignMid)
 
         let played = false
         let progress = 0
@@ -178,6 +205,7 @@ export default function Hero() {
           v0?.removeEventListener('timeupdate', updatePop)
           v0?.removeEventListener('ended', updatePop)
           window.removeEventListener('resize', updatePop)
+          window.removeEventListener('resize', alignMid)
           closing.kill()
           pop.current?.classList.remove('is-up')
           root.current?.classList.remove('is-pop')
@@ -199,7 +227,7 @@ export default function Hero() {
             <div className="ih__col" key={ci} style={{ '--ci': ci }}>
               <div className="ih__track">
                 {[...col, ...col].map((m, i) => (
-                  <figure className="ih__ph" key={i} style={{ '--ar': m.w / m.h }}>
+                  <figure className="ih__ph" key={i} data-id={m.id} style={{ '--ar': m.w / m.h }}>
                     <img src={m.thumb} alt="" decoding="async" fetchpriority={i < 3 ? 'high' : 'low'} />
                   </figure>
                 ))}

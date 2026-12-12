@@ -6,7 +6,11 @@
  * A column is added automatically for any new form field, so you never
  * need to touch this script when the form questions change.
  *
- * Setup: see legacy-site/README.md → "Registration storage".
+ * It also answers the website's private /admin dashboard: with the right admin
+ * password it returns the registrations and the photos. The password lives only
+ * here, as the Script Property ADMIN_PASSWORD — never in the website code.
+ *
+ * Setup: see README.md → "Registration storage" and "Delegates dashboard".
  */
 
 const SHEET_NAME = 'Registrations';
@@ -15,10 +19,17 @@ const MAX_PHOTO_BYTES = 8 * 1024 * 1024; // per photo, after the website compres
 const MAX_PHOTOS_PER_FIELD = 10;
 
 function doPost(e) {
+  let data;
+  try {
+    data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  } catch (err) {
+    return json_({ ok: false, error: 'The request could not be read.' });
+  }
+  if (data.action === 'admin') return admin_(data);
+
   const lock = LockService.getScriptLock();
   try {
     lock.waitLock(25000);
-    const data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (!data.fields || typeof data.fields !== 'object') {
       return json_({ ok: false, error: 'The submission was empty.' });
     }
@@ -66,6 +77,76 @@ function doPost(e) {
 /** Visiting the Web App URL in a browser shows this — handy to check the deployment works. */
 function doGet() {
   return json_({ ok: true, service: 'Legacy 26 registrations', time: new Date().toISOString() });
+}
+
+/* ───────── admin dashboard ───────── */
+
+const MAX_FAILED_LOGINS = 15; // per 10 minutes, across everyone — slows down password guessing
+
+function admin_(data) {
+  try {
+    const cache = CacheService.getScriptCache();
+    const failed = Number(cache.get('admin-failed') || 0);
+    if (failed >= MAX_FAILED_LOGINS) {
+      return json_({ ok: false, error: 'Too many wrong passwords. Try again in 10 minutes.' });
+    }
+    const password = PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD');
+    if (!password) return json_({ ok: false, error: 'The admin password has not been set up yet (Script Property ADMIN_PASSWORD).' });
+    if (!safeEqual_(String(data.key || ''), password)) {
+      cache.put('admin-failed', String(failed + 1), 600);
+      return json_({ ok: false, auth: false, error: 'Wrong password.' });
+    }
+
+    if (data.op === 'photo') return json_(photo_(String(data.id || ''), data.size === 'full'));
+
+    // op 'list' — every registration, newest first
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+    if (!sheet || sheet.getLastRow() < 2) return json_({ ok: true, headers: [], rows: [] });
+    const values = sheet.getRange(1, 1, sheet.getLastRow(), sheet.getLastColumn()).getValues();
+    const headers = values.shift().map(String);
+    const rows = values
+      .filter(function (r) {
+        return r.some(function (c) {
+          return c !== '';
+        });
+      })
+      .map(function (r) {
+        const o = {};
+        headers.forEach(function (h, i) {
+          const v = r[i];
+          o[h] = v instanceof Date ? v.toISOString() : v;
+        });
+        return o;
+      })
+      .reverse();
+    return json_({ ok: true, headers: headers, rows: rows, time: new Date().toISOString() });
+  } catch (err) {
+    console.error(err);
+    return json_({ ok: false, error: String((err && err.message) || err) });
+  }
+}
+
+/** A registration photo as a data URL — only files inside the registration photos folder. */
+function photo_(id, full) {
+  if (!/^[A-Za-z0-9_-]{10,}$/.test(id)) return { ok: false, error: 'Unknown photo.' };
+  const file = DriveApp.getFileById(id);
+  const folderId = folder_().getId();
+  const parents = file.getParents();
+  let inside = false;
+  while (parents.hasNext()) if (parents.next().getId() === folderId) inside = true;
+  if (!inside) return { ok: false, error: 'Unknown photo.' };
+  const blob = full ? file.getBlob() : file.getThumbnail() || file.getBlob();
+  return {
+    ok: true,
+    dataUrl: 'data:' + blob.getContentType() + ';base64,' + Utilities.base64Encode(blob.getBytes()),
+  };
+}
+
+function safeEqual_(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
 }
 
 /* ───────── helpers ───────── */

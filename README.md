@@ -34,7 +34,7 @@ Add `?noloader` to the URL to skip the opening loader while you work. The loader
 | File                           | For                                                                              |
 | ------------------------------ | -------------------------------------------------------------------------------- |
 | `src/config/site.js`           | Event date (enables the countdown), venue, **awards Google Form link**, awards deadline/categories, **registration endpoint**, opening/closing registrations, footer credits |
-| `src/config/registration.js`   | The registration questions (the current ones are placeholders)                   |
+| `src/config/registration.js`   | The registration questions (from *LEGACY 26 – Registration form.docx*), event details and contacts |
 | `src/config/people.js`         | EB / OC names, roles, portfolios, photos, socials                                |
 | `public/people/`               | Team portraits (portrait 4:5 works best)                                         |
 
@@ -43,6 +43,10 @@ Add `?noloader` to the URL to skip the opening loader while you work. The loader
 Each field is one object in `src/config/registration.js` — `text`, `email`, `tel`, `number`, `date`, `textarea`,
 `select`, `radio`, `checkbox`, `consent` or `photo`. Change, reorder or add fields freely; the Google Sheet
 creates a column for each new `name` automatically.
+
+`showIf` shows a question (or a whole section) only for certain answers — that’s how AIESECers, non-AIESECers and
+alumni each get their own questions: `showIf: { field: 'category', is: ['AIESECer', 'Alumni'] }`. Hidden questions
+are never required, and are saved as empty cells so the sheet keeps one tidy column order.
 
 ### Team photos
 
@@ -86,7 +90,33 @@ visitor’s own browser — set this up before sharing the link.
 If you edit the script later: **Deploy → Manage deployments → ✏️ → Version: New version → Deploy** (the URL stays
 the same). Photos stay private to the account that owns the script; share the folder only with the OC.
 
-To close registrations, set `registration.open: false` in `site.js`.
+To close registrations, set `registration.open: false` in `site.js`. To show the delegates’ WhatsApp group on the
+confirmation ticket, paste its invite link into `registration.whatsappGroup`.
+
+## Delegates dashboard (`/admin`)
+
+A private page at **`/admin`** (e.g. `https://<your-site>/admin`) — not linked anywhere on the site and hidden from
+search engines. It reads the registrations live from the Google Sheet through the same Apps Script:
+
+- totals (delegates, AIESECers / non-AIESECers / alumni, veg vs non-veg meals, friends and family coming,
+  expected attendance, memories shared) — they follow the filters, so you can see e.g. “Alumni · Vegetarian”;
+- registrations per day, and breakdowns by faculty, year, front office and back office;
+- a searchable list (name, email, phone, confirmation code) with filters; click a delegate to see every answer
+  and their memory photo;
+- **Export to Excel (CSV)** of the filtered list.
+
+**Setup (once, after “Registration storage” above):**
+
+1. Paste the latest `apps-script/Code.gs` into the Apps Script editor and save.
+2. **Project Settings (⚙) → Script Properties → Add script property**: name `ADMIN_PASSWORD`, value = a strong
+   password for the committee (long — e.g. four random words). Share it only with the OC.
+3. **Deploy → Manage deployments → ✏️ → Version: New version → Deploy** (the URL stays the same).
+4. Open `/admin` and sign in with that password.
+
+The password is checked by the Google script, never stored in the website code; the browser forgets it when the
+tab is closed. After 15 wrong passwords within 10 minutes, sign-in pauses for 10 minutes. To change the password,
+just edit the Script Property — no redeploy needed. While `registration.endpoint` is empty, `/admin` runs in
+preview mode with the test registrations made in that browser.
 
 ## Host on GitHub Pages (free)
 

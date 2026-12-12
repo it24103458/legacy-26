@@ -15,28 +15,77 @@
      options     for select / radio / checkbox: ['A', 'B', …]
      width       'half' to sit side by side with the next half field
      pattern     regex string for custom validation (with patternMessage)
+     showIf      only show (and require) the question when another answer matches:
+                 { field: 'category', is: 'AIESECer' }  or  is: ['AIESECer', 'Alumni']
+                 Works on whole sections too.
    Photo options:
      maxFiles    how many photos (default 1)
      maxSizeMB   largest allowed upload before compression (default 15)
      dropLabel   text inside the drop box (default “Drop a photo here, or browse”)
 
-   ⚠ PLACEHOLDER FIELDS — replace with the final list from the team.
+   Questions follow “LEGACY 26 – Registration form.docx”.
    ───────────────────────────────────────────────────────────── */
+
+const AIESECER = 'AIESECer'
+const NON = 'Non-AIESECer'
+const ALUMNI = 'Alumni'
+const ANY = [AIESECER, NON, ALUMNI]
+
+const FACULTIES = [
+  'Faculty of Computing',
+  'Faculty of Business',
+  'Faculty of Humanities and Sciences',
+  'Faculty of Engineering',
+  'Faculty of Architecture',
+  'Colombo Academy of Hospitality Management',
+  'Other',
+]
+const YEARS = ['Y1S1', 'Y1S2', 'Y2S1', 'Y2S2', 'Y3S1', 'Y3S2', 'Y4S1', 'Y4S2']
+const YES_NO = ['Yes', 'No']
+const COUNT = { pattern: '^[1-9][0-9]?$', patternMessage: 'Enter a number from 1 to 99.' }
 
 export const registrationForm = {
   title: 'Reserve your place',
   intro:
-    'Tell us who’s coming. It takes about two minutes, and you’ll get a confirmation code at the end.',
+    'Legacy is the annual awards ceremony of AIESEC in SLIIT — our most glamorous night, where exceptional people are recognised for their talent, commitment and dedication, in front of members, parents, undergraduates and friends of AIESEC.',
+
+  // event details shown above the form
+  details: [
+    { label: 'Date', value: 'Saturday, 30th January 2027' },
+    { label: 'Venue', value: 'SLIIT Auditorium' },
+    { label: 'Delegates check-in', value: '5.30 pm – 6.30 pm' },
+    { label: 'Dress code', value: 'Gala night — elegant dresses for girls, formal attire for boys' },
+  ],
+  contacts: [
+    { name: 'Deenadani', phone: '0777383275' },
+    { name: 'Nimnadi', phone: '0769972699' },
+    { name: 'Tedini', phone: '0704367923' },
+  ],
+
   sections: [
     {
-      title: 'About you',
+      title: 'Who’s coming',
       fields: [
-        { name: 'full_name', label: 'Full name', type: 'text', required: true, placeholder: 'As you’d like it on your name card', width: 'half' },
-        { name: 'preferred_name', label: 'Preferred name', type: 'text', placeholder: 'What should we call you?', width: 'half' },
-        { name: 'email', label: 'Email address', type: 'email', required: true, placeholder: 'you@example.com', width: 'half' },
+        { name: 'category', label: 'Which category do you belong to?', type: 'radio', required: true, options: ANY },
+      ],
+    },
+    {
+      title: 'About you',
+      showIf: { field: 'category', is: ANY },
+      fields: [
+        { name: 'full_name', label: 'Full name', type: 'text', required: true, placeholder: 'As you’d like it on your name card' },
+        {
+          name: 'email',
+          label: 'Email address',
+          type: 'email',
+          required: true,
+          placeholder: 'you@example.com',
+          width: 'half',
+          help: 'AIESECers: your AIESEC email if you have one, otherwise your personal email.',
+        },
         {
           name: 'phone',
-          label: 'Mobile number',
+          label: 'Contact number (preferably WhatsApp)',
           type: 'tel',
           required: true,
           placeholder: '07X XXX XXXX',
@@ -44,30 +93,122 @@ export const registrationForm = {
           pattern: '^[+0-9 ()-]{9,16}$',
           patternMessage: 'Enter a valid phone number.',
         },
+        { name: 'address', label: 'Home address', type: 'text', required: true, placeholder: 'Street, city' },
+      ],
+    },
+    {
+      title: 'Your studies',
+      showIf: { field: 'category', is: [AIESECER, NON] },
+      fields: [
+        { name: 'faculty', label: 'Your faculty', type: 'select', required: true, options: FACULTIES, placeholder: 'Choose your faculty', width: 'half' },
+        { name: 'year_semester', label: 'Current year and semester', type: 'select', required: true, options: YEARS, placeholder: 'e.g. Y2S1', width: 'half' },
+        {
+          name: 'faculty_other',
+          label: 'Your faculty (other)',
+          type: 'text',
+          required: true,
+          placeholder: 'Which faculty or institute?',
+          showIf: { field: 'faculty', is: 'Other' },
+        },
       ],
     },
     {
       title: 'Your AIESEC journey',
+      showIf: { field: 'category', is: AIESECER },
       fields: [
+        { name: 'front_office', label: 'Your current front office', type: 'radio', required: true, options: ['oGV', 'oGT', 'iGT', 'iGV', 'EB'] },
         {
-          name: 'attendee_type',
-          label: 'I’m attending as',
+          name: 'back_office',
+          label: 'Your current back office',
           type: 'radio',
           required: true,
-          options: ['Member', 'Alumni', 'Guest', 'Partner'],
+          options: ['PM', 'FIN & L', 'EM & IM', 'Brand MKT & PR', 'BD', 'DXP', 'EB', 'No Back Office'],
         },
-        { name: 'entity', label: 'Entity / LC', type: 'text', placeholder: 'e.g. AIESEC in SLIIT', width: 'half' },
-        { name: 'role', label: 'Current role', type: 'text', placeholder: 'e.g. Team Leader, oGV', width: 'half' },
+      ],
+    },
+    {
+      title: 'Your AIESEC story',
+      showIf: { field: 'category', is: ALUMNI },
+      fields: [
+        { name: 'last_term', label: 'What was your last active term in AIESEC?', type: 'text', required: true, placeholder: 'e.g. 2023/24' },
+        { name: 'undergraduate', label: 'Are you currently an undergraduate?', type: 'radio', required: true, options: YES_NO, width: 'half' },
+        { name: 'abroad_interest', label: 'Interested in working or studying abroad?', type: 'radio', required: true, options: YES_NO, width: 'half' },
+        {
+          name: 'abroad_field',
+          label: 'Which field would you continue your work or studies in?',
+          type: 'text',
+          required: true,
+          placeholder: 'e.g. Data science, marketing, medicine',
+          showIf: { field: 'abroad_interest', is: 'Yes' },
+        },
+      ],
+    },
+    {
+      title: 'On the night',
+      showIf: { field: 'category', is: ANY },
+      fields: [
+        { name: 'food', label: 'What is your food preference?', type: 'radio', required: true, options: ['Vegetarian', 'Non-Vegetarian'] },
+        {
+          name: 'attended_before',
+          label: 'Have you attended any AIESEC events before?',
+          type: 'radio',
+          required: true,
+          options: YES_NO,
+          showIf: { field: 'category', is: NON },
+        },
+        {
+          name: 'can_attend',
+          label: 'Will you be able to join the Legacy Awards Ceremony on 30th January 2027?',
+          type: 'radio',
+          required: true,
+          options: YES_NO,
+          showIf: { field: 'category', is: [NON, ALUMNI] },
+        },
+        {
+          name: 'bringing_friends',
+          label: 'Will you be bringing non-AIESEC friends with you?',
+          type: 'radio',
+          required: true,
+          options: YES_NO,
+          showIf: { field: 'category', is: AIESECER },
+        },
+        {
+          name: 'friends_count',
+          label: 'How many friends will be coming?',
+          type: 'number',
+          required: true,
+          placeholder: 'e.g. 2',
+          ...COUNT,
+          showIf: { field: 'bringing_friends', is: 'Yes' },
+        },
+        {
+          name: 'family_joining',
+          label: 'Will your family members participate in Legacy?',
+          type: 'radio',
+          required: true,
+          options: YES_NO,
+          showIf: { field: 'category', is: AIESECER },
+        },
+        {
+          name: 'family_count',
+          label: 'How many family members will be coming?',
+          type: 'number',
+          required: true,
+          placeholder: 'e.g. 2',
+          ...COUNT,
+          showIf: { field: 'family_joining', is: 'Yes' },
+        },
       ],
     },
     {
       title: 'Your favourite memory',
+      showIf: { field: 'category', is: ANY },
+      intro: 'Optional — share a moment for the big screen on the night.',
       fields: [
         {
           name: 'memory_photo',
           label: 'A photo of your favourite AIESEC memory',
           type: 'photo',
-          required: true,
           maxFiles: 1,
           dropLabel: 'Drop your favourite memory here, or browse',
           help:
@@ -82,13 +223,13 @@ export const registrationForm = {
       ],
     },
     {
-      title: 'Final details',
+      title: 'Terms and conditions',
+      showIf: { field: 'category', is: ANY },
       fields: [
-        { name: 'notes', label: 'Anything we should know?', type: 'textarea', placeholder: 'Dietary needs, accessibility, questions…' },
         {
           name: 'consent',
           label:
-            'I agree that AIESEC in SLIIT may store these details and my photo to organise Legacy ’26, may show my memory photo at the event, and may contact me about the event.',
+            'I have read and agree to AIESEC Sri Lanka’s Privacy Policy, and I give my consent to share my details with the partners of Legacy 2026 for marketing and communication purposes. AIESEC will ensure that partners do not share this information with any other parties.',
           type: 'consent',
           required: true,
         },
@@ -96,6 +237,5 @@ export const registrationForm = {
     },
   ],
   successTitle: 'Your place is reserved.',
-  successMessage:
-    'We’ve saved your registration. Keep your confirmation code — you may be asked for it at the door.',
+  successMessage: 'We’ve saved your registration. Keep your confirmation code — you may be asked for it at check-in.',
 }

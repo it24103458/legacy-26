@@ -11,11 +11,11 @@ export const site = {
   event: {
     // ISO date-time of the ceremony, e.g. '2026-03-14T18:00:00+05:30'.
     // Leave empty to show "To be announced" and hide the countdown.
-    date: '',
+    date: '2027-01-30T17:30:00+05:30',
     // Shown when date is empty or as a label next to the countdown.
     dateLabel: 'To be announced',
-    venue: '', // e.g. 'Main Auditorium, SLIIT Malabe'
-    dressCode: '', // e.g. 'Black tie'
+    venue: 'SLIIT Auditorium', // e.g. 'Main Auditorium, SLIIT Malabe'
+    dressCode: 'Gala night', // e.g. 'Black tie'
   },
 
   links: {
@@ -36,7 +36,9 @@ export const site = {
   registration: {
     // Web App URL of the Google Apps Script that stores registrations (see README → "Registration storage").
     // While this is empty the form runs in PREVIEW MODE: submissions are kept in this browser only.
-    endpoint: '',
+    endpoint: 'https://script.google.com/macros/s/AKfycbwuapyA4nXw5ngmJPA_JdEd73i0p6HuYJ7HMQfno_U9W0MfvzupP-XY39dQjOD_7iMK/exec',
+    // Delegates’ WhatsApp group invite link, shown on the confirmation ticket. Leave empty to hide.
+    whatsappGroup: '',
     // Set to false to close registrations. The page will show `closedMessage` instead of the form.
     open: true,
     closedMessage: 'Registrations for Legacy ’26 are now closed. Thank you for the overwhelming response.',

@@ -11,6 +11,20 @@ import { asset } from '../lib/asset.js'
 const allFields = form.sections.flatMap((s) => s.fields)
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
+/**
+ * Is a section / field shown? `showIf: { field: 'category', is: 'AIESECer' }` (or `is: ['A', 'B']`).
+ * Hidden questions are neither required nor sent.
+ */
+export function shown(item, values) {
+  const c = item && item.showIf
+  if (!c) return true
+  const v = values[c.field]
+  const want = Array.isArray(c.is) ? c.is : [c.is]
+  return Array.isArray(v) ? v.some((x) => want.includes(x)) : want.includes(v)
+}
+const visibleFields = (values) =>
+  form.sections.filter((s) => shown(s, values)).flatMap((s) => s.fields.filter((f) => shown(f, values)))
+
 function validate(field, value, photos) {
   const empty =
     field.type === 'photo'
@@ -240,6 +254,11 @@ function Ticket({ result, values }) {
           </p>
         )}
         <div className="ticket__row">
+          {site.registration.whatsappGroup && (
+            <a className="btn btn--gold" href={site.registration.whatsappGroup} target="_blank" rel="noopener noreferrer">
+              Join the delegates’ WhatsApp group <span aria-hidden="true">↗</span>
+            </a>
+          )}
           <TLink to="/" className="btn btn--navy">
             Back to Legacy <span aria-hidden="true">↗</span>
           </TLink>
@@ -248,8 +267,8 @@ function Ticket({ result, values }) {
       </div>
       <div className="ticket__stub">
         <img src={asset('/brand/legacy-logo2.webp')} alt="" />
-        <small>Guest</small>
-        <b>{values.preferred_name || values.full_name || 'You'}</b>
+        <small>{values.category || 'Guest'}</small>
+        <b>{values.full_name || 'You'}</b>
         <small>Confirmation code</small>
         <code>{result.code}</code>
         <small>{eventDateText()}</small>
@@ -267,16 +286,17 @@ export default function Register() {
   const [result, setResult] = useState(null)
   const honey = useRef(null)
 
+  const visible = useMemo(() => visibleFields(values), [values])
   const errors = useMemo(() => {
     const e = {}
-    allFields.forEach((f) => {
+    visible.forEach((f) => {
       const msg = validate(f, values[f.name], photos)
       if (msg) e[f.name] = msg
     })
     return e
-  }, [values, photos])
+  }, [visible, values, photos])
 
-  const required = allFields.filter((f) => f.required)
+  const required = visible.filter((f) => f.required)
   const done = required.filter((f) => !errors[f.name]).length
   const progress = required.length ? done / required.length : 1
 
@@ -288,8 +308,8 @@ export default function Register() {
     e.preventDefault()
     setServerError('')
     if (Object.keys(errors).length) {
-      setTouched(Object.fromEntries(allFields.map((f) => [f.name, true])))
-      const first = allFields.find((f) => errors[f.name])
+      setTouched(Object.fromEntries(visible.map((f) => [f.name, true])))
+      const first = visible.find((f) => errors[f.name])
       scrollToEl(`#f-${first.name}`, -160)
       setTimeout(() => document.getElementById(`f-${first.name}`)?.focus?.({ preventScroll: true }), 600)
       return
@@ -302,14 +322,18 @@ export default function Register() {
     }
     setStatus('sending')
     try {
+      // every question is sent (hidden ones empty), so the Google Sheet keeps one tidy column order
       const fields = {}
+      const isShown = new Set(visible.map((f) => f.name))
       allFields.forEach((f) => {
         if (f.type === 'photo') return
-        const v = values[f.name]
+        const v = isShown.has(f.name) ? values[f.name] : ''
         fields[f.name] = Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : (v ?? '')
       })
       const photoPayload = Object.fromEntries(
-        Object.entries(photos).map(([k, list]) => [k, list.map((p) => ({ name: p.name, dataUrl: p.dataUrl }))]),
+        Object.entries(photos)
+          .filter(([k]) => isShown.has(k))
+          .map(([k, list]) => [k, list.map((p) => ({ name: p.name, dataUrl: p.dataUrl }))]),
       )
       const res = await submitRegistration({ code, fields, photos: photoPayload })
       setResult({ ...res, code: res.code || code })
@@ -351,6 +375,29 @@ export default function Register() {
         ) : status === 'done' && result ? (
           <Ticket result={result} values={values} />
         ) : (
+          <>
+          {form.details && (
+            <aside className="reg-info" aria-label="Event details">
+              <dl>
+                {form.details.map((d) => (
+                  <div key={d.label}>
+                    <dt>{d.label}</dt>
+                    <dd>{d.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              {form.contacts?.length > 0 && (
+                <p className="reg-info__contacts">
+                  <span>More info</span>
+                  {form.contacts.map((c) => (
+                    <a key={c.phone} href={`tel:${c.phone}`}>
+                      {c.name} · {c.phone}
+                    </a>
+                  ))}
+                </p>
+              )}
+            </aside>
+          )}
           <form className="reg__card" onSubmit={onSubmit} noValidate>
             <div className="reg__progress" aria-hidden="true">
               <i style={{ transform: `scaleX(${progress})` }} />
@@ -365,14 +412,17 @@ export default function Register() {
               </div>
             </div>
 
-            {form.sections.map((sec, si) => (
+            {form.sections
+              .filter((sec) => shown(sec, values))
+              .map((sec, si) => (
               <fieldset className="reg__sec" key={sec.title}>
                 <legend>
                   <span>{String(si + 1).padStart(2, '0')}</span>
                   {sec.title}
                 </legend>
+                {sec.intro && <p className="reg__sec-intro">{sec.intro}</p>}
                 <div className="reg__fields">
-                  {sec.fields.map((f) => (
+                  {sec.fields.filter((f) => shown(f, values)).map((f) => (
                     <Field
                       key={f.name}
                       field={f}
@@ -419,6 +469,7 @@ export default function Register() {
               <p>Your details and photos are stored privately by the Legacy ’26 organizing committee.</p>
             </div>
           </form>
+          </>
         )}
       </section>
     </>
