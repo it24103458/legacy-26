@@ -134,7 +134,7 @@ export function Story() {
           </Reveal>
           <ScrollWords className="story__t" lead="An award can honour a moment." em="A legacy honours everything it took to get there." />
           <Reveal as="p" className="story__p" delay={160}>
-            Legacy ’26 is <b>AIESEC in SLIIT</b>’s award ceremony — a celebration of the people, growth and impact behind every
+            Legacy ’26 is <b>AIESEC in SLIIT</b>’s award ceremony, a celebration of the people, growth and impact behind every
             achievement. A night to look back with gratitude, recognise the journeys that shaped us, and make room for everything
             still to come.
           </Reveal>
@@ -426,7 +426,7 @@ export function Invitation() {
       <div className="wrap">
         <Reveal as="p" className="kicker kicker--center">This is your invitation</Reveal>
         <Reveal as="h2" className="inv__t" id="inv-t" delay={80}>
-          Whether your story deserves the spotlight, or you’re coming to <em>celebrate the people who changed yours</em> —
+          Whether your story deserves the spotlight, or you’re coming to <em>celebrate the people who changed yours</em>,
           there’s a place for you here.
         </Reveal>
         <div className="inv__cards">

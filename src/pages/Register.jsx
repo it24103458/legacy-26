@@ -261,7 +261,7 @@ function Ticket({ result, values }) {
         <p>{form.successMessage}</p>
         {result.preview && (
           <p className="ticket__preview">
-            Preview mode — the registration endpoint isn’t connected yet, so this entry was only saved in this browser.
+            Preview mode: the registration endpoint isn’t connected yet, so this entry was only saved in this browser.
           </p>
         )}
         <div className="ticket__row">

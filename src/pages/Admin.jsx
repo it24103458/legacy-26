@@ -29,11 +29,17 @@ const dayKey = (iso) => {
   const d = new Date(iso)
   return Number.isNaN(+d) ? '' : d.toISOString().slice(0, 10)
 }
+/** Answers that can hold several choices (e.g. back office "TM, MKT") as a list. */
+const listOf = (v) =>
+  String(v || '')
+    .split(',')
+    .map((x) => x.trim())
+    .filter(Boolean)
 const countBy = (rows, get) => {
   const m = new Map()
   rows.forEach((r) => {
     const k = get(r)
-    if (k) m.set(k, (m.get(k) || 0) + 1)
+    ;(Array.isArray(k) ? k : [k]).forEach((x) => x && m.set(x, (m.get(x) || 0) + 1))
   })
   return [...m.entries()].sort((a, b) => b[1] - a[1])
 }
@@ -54,7 +60,7 @@ function Login({ onIn, error, busy }) {
         <h1>Delegates dashboard</h1>
         {isPreview() && (
           <p className="adm-note">
-            Preview mode — the registration endpoint isn’t connected yet, so any password opens registrations made in this browser.
+            Preview mode: the registration endpoint isn’t connected yet, so any password opens registrations made in this browser.
           </p>
         )}
         <label htmlFor="adm-key">Admin password</label>
@@ -154,7 +160,7 @@ function Photo({ k, url }) {
       live = false
     }
   }, [k, id, full])
-  if (url === 'preview') return <p className="adm-empty">Photo added (preview mode — not stored)</p>
+  if (url === 'preview') return <p className="adm-empty">Photo added (preview mode, not stored)</p>
   if (!id) return null
   return (
     <figure className="adm-photo">
@@ -203,7 +209,7 @@ function Drawer({ row, k, headers, onClose }) {
           ))}
           <div>
             <dt>Consent</dt>
-            <dd>{row.consent || '—'}</dd>
+            <dd>{row.consent || 'Not given'}</dd>
           </div>
         </dl>
       </aside>
@@ -250,7 +256,7 @@ function Dashboard({ data, k, onRefresh, onLogout, busy }) {
         (!f.faculty || facultyOf(r) === f.faculty) &&
         (!f.food || r.food === f.food) &&
         (!f.front_office || r.front_office === f.front_office) &&
-        (!f.back_office || r.back_office === f.back_office) &&
+        (!f.back_office || listOf(r.back_office).includes(f.back_office)) &&
         (!s || [r.full_name, r.email, r.phone, r['Confirmation code']].some((v) => String(v || '').toLowerCase().includes(s))),
     )
   }, [rows, q, f])
@@ -299,7 +305,7 @@ function Dashboard({ data, k, onRefresh, onLogout, busy }) {
         </div>
       </header>
 
-      {data.preview && <p className="adm-note adm-note--bar">Preview mode — showing registrations made in this browser only. Connect the registration endpoint to see the real list.</p>}
+      {data.preview && <p className="adm-note adm-note--bar">Preview mode: showing registrations made in this browser only. Connect the registration endpoint to see the real list.</p>}
 
       <div className="adm-stats">
         <Stat label={filtering ? 'Delegates (filtered)' : 'Delegates'} value={filtered.length} note={filtering ? `of ${rows.length} registered` : 'registered'} />
@@ -317,7 +323,7 @@ function Dashboard({ data, k, onRefresh, onLogout, busy }) {
         <Bars title="By faculty" data={countBy(filtered, facultyOf)} total={filtered.length} />
         <Bars title="By year" data={countBy(filtered, (r) => r.year_semester).sort((a, b) => a[0].localeCompare(b[0]))} total={filtered.length} />
         <Bars title="Front office (AIESECers)" data={countBy(filtered, (r) => r.front_office)} total={filtered.length} />
-        <Bars title="Back office (AIESECers)" data={countBy(filtered, (r) => r.back_office)} total={filtered.length} />
+        <Bars title="Back office (AIESECers)" data={countBy(filtered, (r) => listOf(r.back_office))} total={filtered.length} />
       </div>
 
       <section className="adm-card adm-list">

@@ -17,7 +17,7 @@ export default function SoundButton() {
       onClick={toggle}
       aria-pressed={on}
       aria-label={on ? 'Mute the soundtrack' : 'Play the soundtrack'}
-      title={on ? 'Sound on — click to mute' : 'Sound off — click to play'}
+      title={on ? 'Sound on. Click to mute' : 'Sound off. Click to play'}
     >
       <span className="snd__bars" aria-hidden="true">
         <i />

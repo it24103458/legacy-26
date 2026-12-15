@@ -125,7 +125,7 @@ export const people = {
       {
         name: 'Sabeelur Rashaad',
         role: 'Local Committee Vice President',
-        portfolio: 'Incoming Global Volunteer – Business to Business',
+        portfolio: 'Incoming Global Volunteer · Business to Business',
         photo: '/people/rashaad.webp',
         linkedin: 'https://www.linkedin.com/in/sabeelurrashaad/',
         instagram: 'https://www.instagram.com/rashaad_razeen/',
@@ -133,7 +133,7 @@ export const people = {
       {
         name: 'Dinidi Senanayake',
         role: 'Local Committee Vice President',
-        portfolio: 'Incoming Global Volunteer – International Relations & Matching',
+        portfolio: 'Incoming Global Volunteer · International Relations & Matching',
         photo: '/people/dinidi.webp',
         linkedin: 'https://www.linkedin.com/in/dinidi-senanayake/',
         instagram: 'https://www.instagram.com/hirunya_r/',
@@ -141,7 +141,7 @@ export const people = {
       {
         name: 'Dahamya Ranasinghe',
         role: 'Local Committee Vice President',
-        portfolio: 'Incoming Global Talent – International Relations & Matching',
+        portfolio: 'Incoming Global Talent · International Relations & Matching',
         photo: '/people/dahamya.webp',
         linkedin: 'https://www.linkedin.com/in/dahamya-vinradi/',
         instagram: 'https://www.instagram.com/vinradi/',
@@ -149,7 +149,7 @@ export const people = {
       {
         name: 'Nadali Hansani',
         role: 'Local Committee Vice President',
-        portfolio: 'Outgoing Global Volunteer – Business to Customer',
+        portfolio: 'Outgoing Global Volunteer · Business to Customer',
         photo: '/people/nadali.webp',
         linkedin: 'https://www.linkedin.com/in/nadali-hansani-6360b8285/',
         instagram: 'https://www.instagram.com/nadalihansani/',
@@ -189,7 +189,7 @@ export const people = {
       {
         name: 'Savinda Sithum',
         role: 'Local Committee Vice President',
-        portfolio: 'Incoming Global Volunteer – Customer Experience',
+        portfolio: 'Incoming Global Volunteer · Customer Experience',
         photo: '/people/savinda.webp',
         linkedin: 'https://www.linkedin.com/in/savinda-sithum/',
         instagram: 'https://www.instagram.com/savinda_ss/',
@@ -197,7 +197,7 @@ export const people = {
       {
         name: 'Yenul Perera',
         role: 'Local Committee Vice President',
-        portfolio: 'Incoming Global Talent – Business to Business & Value Delivery',
+        portfolio: 'Incoming Global Talent · Business to Business & Value Delivery',
         photo: '/people/yenul.webp',
         linkedin: 'https://www.linkedin.com/in/yenulperera/',
         instagram: 'https://www.instagram.com/yenulperera/',
@@ -205,7 +205,7 @@ export const people = {
       {
         name: 'Senaya Jayasuriya',
         role: 'Local Committee Vice President',
-        portfolio: 'Outgoing Global Volunteer – Product Strategy',
+        portfolio: 'Outgoing Global Volunteer · Product Strategy',
         photo: '/people/senaya.webp',
         linkedin: 'https://www.linkedin.com/in/senayajayasuriya/',
         instagram: 'https://www.instagram.com/senayaa__/',

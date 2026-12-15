@@ -7,7 +7,7 @@ import { asset } from '../lib/asset.js'
 const STEPS = [
   ['Reflect', 'Think about the work, the growth and the people that made your term what it was.'],
   ['Apply', 'Open the official application form and tell your story in your own words.'],
-  ['Celebrate', 'Join us on the night, where every journey is honoured — not only the winners.'],
+  ['Celebrate', 'Join us on the night, where every journey is honoured, not only the winners.'],
 ]
 
 export default function Awards() {

@@ -54,6 +54,7 @@ export const footer = {
   credits: {
     line: 'Prepared by the IM Team of',
     people: [
+      { name: 'Alex Dinith', role: 'Organizing Committee President', image: '/people/alex-round.webp' },
       { name: 'Shenise Pronk', role: 'LCVP PR & IM 26.27', image: '/people/shenise-round.webp' },
       { name: 'Basidh Nizam', role: 'Developer', image: '/people/basidh-round.webp' },
     ],

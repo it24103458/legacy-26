@@ -3,6 +3,20 @@ import { Reveal, PortraitFrame, SplitWords } from '../components/ui.jsx'
 import { TLink } from '../components/Transition.jsx'
 import { asset } from '../lib/asset.js'
 
+/* LinkedIn and Instagram app icons (the coloured tile is the link's background, see .soc) */
+const LinkedInIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45Z" />
+  </svg>
+)
+const InstagramIcon = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" className="soc__line">
+    <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" />
+    <circle cx="12" cy="12" r="4.2" />
+    <circle cx="17.4" cy="6.6" r="1" className="soc__dot" />
+  </svg>
+)
+
 function Member({ m, i }) {
   const [first, ...rest] = (m.name || '').split(' ')
   return (
@@ -24,13 +38,13 @@ function Member({ m, i }) {
       {(m.linkedin || m.instagram) && (
         <p className="mem__social">
           {m.linkedin && (
-            <a href={m.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on LinkedIn`}>
-              in
+            <a className="soc soc--li" href={m.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on LinkedIn`}>
+              <LinkedInIcon />
             </a>
           )}
           {m.instagram && (
-            <a href={m.instagram} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on Instagram`}>
-              ig
+            <a className="soc soc--ig" href={m.instagram} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on Instagram`}>
+              <InstagramIcon />
             </a>
           )}
         </p>

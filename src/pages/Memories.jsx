@@ -21,7 +21,7 @@ export default function Memories() {
           </em>
         </h1>
         <p className="page-hero__lead rv-load">
-          {memories.length} moments from last year’s ceremony — the walks to the stage, the hugs after, and the people who made
+          {memories.length} moments from last year’s ceremony: the walks to the stage, the hugs after, and the people who made
           it unforgettable. Tap any photo to open it.
         </p>
       </section>

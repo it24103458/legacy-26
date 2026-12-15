@@ -104,7 +104,7 @@ export function Lightbox({ items, index, onClose, onIndex }) {
         ←
       </button>
       <figure className="lb__fig" key={item.id}>
-        <img src={item.src} alt={`Legacy ’25 — photo ${item.id}`} />
+        <img src={item.src} alt={`Legacy ’25, photo ${item.id}`} />
       </figure>
       <button className="lb__nav lb__nav--next" type="button" aria-label="Next photo" onClick={() => onIndex((index + 1) % items.length)}>
         →

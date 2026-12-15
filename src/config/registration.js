@@ -47,14 +47,14 @@ const COUNT = { pattern: '^[1-9][0-9]?$', patternMessage: 'Enter a number from 1
 export const registrationForm = {
   title: 'Reserve your place',
   intro:
-    'Legacy is the annual awards ceremony of AIESEC in SLIIT — our most glamorous night, where exceptional people are recognised for their talent, commitment and dedication, in front of members, parents, undergraduates and friends of AIESEC.',
+    'Legacy is the annual awards ceremony of AIESEC in SLIIT and our most glamorous night, where exceptional people are recognised for their talent, commitment and dedication, in front of members, parents, undergraduates and friends of AIESEC.',
 
   // event details shown above the form
   details: [
     { label: 'Date', value: 'Saturday, 30th January 2027' },
     { label: 'Venue', value: 'SLIIT Auditorium' },
-    { label: 'Delegates check-in', value: '5.30 pm – 6.30 pm' },
-    { label: 'Dress code', value: 'Gala night — elegant dresses for girls, formal attire for boys' },
+    { label: 'Delegates check-in', value: '5.30 pm to 6.30 pm' },
+    { label: 'Dress code', value: 'Gala night: elegant dresses for girls, formal attire for boys' },
   ],
   // “More info” contacts — each opens a WhatsApp chat. Round photos (square, ~240 px) go in public/people/.
   contacts: [
@@ -121,9 +121,10 @@ export const registrationForm = {
         {
           name: 'back_office',
           label: 'Your current back office',
-          type: 'radio',
+          type: 'checkbox', // more than one can be chosen; saved as e.g. "TM, MKT"
           required: true,
-          options: ['PM', 'FIN & L', 'EM & IM', 'Brand MKT & PR', 'BD', 'DXP', 'EB', 'No Back Office'],
+          help: 'Select all that apply.',
+          options: ['TM', 'FNL', 'EM', 'MKT', 'PR', 'BD'],
         },
       ],
     },
@@ -204,7 +205,7 @@ export const registrationForm = {
     {
       title: 'Your favourite memory',
       showIf: { field: 'category', is: ANY },
-      intro: 'Optional — share a moment for the big screen on the night.',
+      intro: 'Optional. Share a moment for the big screen on the night.',
       fields: [
         {
           name: 'memory_photo',
@@ -213,13 +214,13 @@ export const registrationForm = {
           maxFiles: 1,
           dropLabel: 'Drop your favourite memory here, or browse',
           help:
-            'The moment you’d relive in a heartbeat — a conference, a project, your team, a late night that became a story. Some memories may be shared on the big screen on the night. JPG, PNG or HEIC, up to 15 MB.',
+            'The moment you’d relive in a heartbeat: a conference, a project, your team, a late night that became a story. Some memories may be shared on the big screen on the night. JPG, PNG or HEIC, up to 15 MB.',
         },
         {
           name: 'memory_story',
           label: 'What makes it special?',
           type: 'textarea',
-          placeholder: 'A line or two about the moment — where it was, who was there, and why it stays with you.',
+          placeholder: 'A line or two about the moment: where it was, who was there, and why it stays with you.',
         },
       ],
     },
@@ -238,5 +239,5 @@ export const registrationForm = {
     },
   ],
   successTitle: 'Your place is reserved.',
-  successMessage: 'We’ve saved your registration. Keep your confirmation code — you may be asked for it at check-in.',
+  successMessage: 'We’ve saved your registration. Keep your confirmation code, as you may be asked for it at check-in.',
 }
