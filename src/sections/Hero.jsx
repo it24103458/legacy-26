@@ -29,7 +29,7 @@ function videoContentRect(v) {
   return { x: r.left + (r.width - w) / 2, y: r.top + (r.height - h) / 2, w, h }
 }
 
-const ORDER = [7, 1, 31, 12, 44, 53, 5, 22, 66, 18, 40, 4, 28, 57, 9, 35, 62, 14, 71, 48, 2, 26, 80, 16, 39, 84, 10, 60, 45, 19]
+const ORDER = [7, 1, 31, 12, 44, 53, 5, 22, 66, 18, 40, 4, 28, 57, 88, 35, 62, 14, 71, 48, 2, 26, 80, 16, 39, 84, 10, 60, 45, 19]
 
 function buildColumns(n) {
   const list = ORDER.map((id) => memories.find((m) => m.id === id)).filter(Boolean)
