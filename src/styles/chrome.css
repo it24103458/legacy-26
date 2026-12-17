@@ -1091,15 +1091,15 @@ html.is-loading .hd {
 
 /* ═══════════════ FOOTER ═══════════════
    The AIESEC in SLIIT website footer — call to action, three numbered link columns, logos, bottom bar and
-   credits — in the Legacy navy and gold, with an art-deco border along the top and silk fading in at the foot.
+   credits — on one solid Legacy navy, with a fine art-deco border along the top.
    Content: src/config/footer.js */
 .sf {
-  --sf-bg: #0a1036;
-  --sf-line: rgba(212, 175, 55, 0.22);
+  --sf-bg: var(--navy);
+  --sf-line: rgba(212, 175, 55, 0.26);
   position: relative;
   z-index: 6;
   overflow: hidden;
-  background: radial-gradient(ellipse 80% 55% at 50% 0%, rgba(24, 33, 93, 0.85), transparent 70%), var(--sf-bg);
+  background: var(--sf-bg);
   color: var(--ink);
 }
 /* art-deco fans along the top edge */
@@ -1117,18 +1117,6 @@ html.is-loading .hd {
   bottom: -5px;
   height: 1px;
   background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.7) 20%, rgba(212, 175, 55, 0.7) 80%, transparent);
-}
-.sf__silk {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 42%;
-  background: url('/brand/silk-wide.webp') center 70% / cover;
-  opacity: 0.22;
-  -webkit-mask-image: linear-gradient(transparent, #000 75%);
-  mask-image: linear-gradient(transparent, #000 75%);
-  pointer-events: none;
 }
 .sf__inner {
   position: relative;
@@ -1204,7 +1192,7 @@ html.is-loading .hd {
 }
 .sf-btn__arrow {
   width: clamp(46px, 2.9vw, 54px);
-  background: var(--navy);
+  background: var(--night);
   box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.6);
   color: var(--gold-hi);
   font-family: system-ui, sans-serif;
@@ -1539,17 +1527,30 @@ html.is-loading .hd {
   .sf-cols {
     grid-template-columns: 1fr;
   }
+  /* logos: one per line, centred, with clear space around each (the AIESEC logo needs room to breathe) */
   .sf-logos {
-    gap: 16px;
+    flex-direction: column;
+    gap: 34px;
+    padding: 48px 0 40px;
+  }
+  .sf-logos__rule {
+    align-self: center;
+    width: 46px;
+    height: 1px;
   }
   .sf-logo--legacy img {
-    height: 44px;
+    height: 66px;
   }
   .sf-logo--lc img {
-    height: 32px;
+    height: 42px;
   }
   .sf-logo--ai img {
-    height: 18px;
+    height: 26px;
+  }
+  .sf-logos__note {
+    margin-top: 0;
+    padding: 0 12px 32px;
+    line-height: 1.6;
   }
   .sf-bottom {
     flex-direction: column;

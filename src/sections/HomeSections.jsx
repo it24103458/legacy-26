@@ -12,6 +12,11 @@ import { focalOf } from '../data/focal.js'
 import { registerLabel } from '../lib/registration.js'
 
 const motionOK = '(prefers-reduced-motion: no-preference)'
+const isPhone = () => typeof window !== 'undefined' && window.innerWidth < 600
+
+/** Scroll end for a section with a sticky stage: the moment the stage lets go of the screen. On iPhones the stage
+ *  (100vh) is taller than the visible window while the toolbar shows, so 'bottom bottom' would end too late. */
+const stickyEnd = (stage) => () => `bottom top+=${stage.offsetHeight}`
 
 /** Words of a <ScrollWords> statement brighten one after another as it moves up the screen. */
 const lightUpWords = (selector) =>
@@ -52,7 +57,13 @@ export function Creed() {
       const mm = gsap.matchMedia()
       mm.add(motionOK, () => {
         const tl = gsap.timeline({
-          scrollTrigger: { trigger: root.current, start: 'top 35%', end: 'bottom bottom', scrub: 0.9 },
+          scrollTrigger: {
+            trigger: root.current,
+            start: 'top 35%',
+            end: stickyEnd(root.current.querySelector('.creed__stage')),
+            scrub: 0.9,
+            invalidateOnRefresh: true,
+          },
         })
         const a = gsap.utils.toArray('.creed__set--a .creed__l')
         const b = gsap.utils.toArray('.creed__set--b .creed__l')
@@ -98,7 +109,7 @@ export function Creed() {
 // the photo wall is framed photo by photo (data/focal.js), so it keeps to the original 86 photos;
 // photos added to the archive later appear in the Memories gallery without reshuffling the wall
 const WALL_SOURCE = memories.filter((m) => m.id <= 86)
-const WALL = Array.from({ length: WALL_SOURCE.length }, (_, k) => WALL_SOURCE[(k * 7 + 3) % WALL_SOURCE.length]).slice(0, 60)
+const WALL_ALL = Array.from({ length: WALL_SOURCE.length }, (_, k) => WALL_SOURCE[(k * 7 + 3) % WALL_SOURCE.length]).slice(0, 60)
 const wallShape = (p, i) => {
   if (i % 7 === 0) return 'big' // 2 × 2
   if (p.h > p.w && i % 3 === 0) return 'tall' // 1 × 2
@@ -107,6 +118,8 @@ const wallShape = (p, i) => {
 }
 export function Story() {
   const root = useRef(null)
+  // a phone shows about 20 tiles around the text; the rest would only load and move off-screen
+  const [WALL] = useState(() => (isPhone() ? WALL_ALL.slice(0, 26) : WALL_ALL))
   const [inView, setInView] = useState(false)
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => e.isIntersecting && (setInView(true), io.disconnect()), { rootMargin: '0px 0px -15% 0px' })
@@ -192,17 +205,30 @@ export function Ways() {
       }
       const mm = gsap.matchMedia()
       mm.add(motionOK, () => {
-        const state = { a: -1.3 }
+        const state = { a: -1 }
         place(state.a)
-        gsap.to(state, {
-          a: WAYS.length - 1,
-          ease: 'none',
-          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
-          onUpdate: () => {
-            place(state.a)
-            setActive(Math.max(0, Math.min(WAYS.length - 1, Math.round(state.a))))
-          },
-        })
+        const touch = window.matchMedia('(hover: none)').matches
+        // the deck finishes on the last card a little before the pinned stage lets go, then holds there
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: root.current,
+              start: 'top top',
+              end: stickyEnd(root.current.querySelector('.ways__pin')),
+              scrub: touch ? 0.2 : 0.6,
+              invalidateOnRefresh: true,
+            },
+          })
+          .to(state, {
+            a: WAYS.length - 1,
+            ease: 'none',
+            duration: 0.86,
+            onUpdate: () => {
+              place(state.a)
+              setActive(Math.max(0, Math.min(WAYS.length - 1, Math.round(state.a))))
+            },
+          })
+          .to({}, { duration: 0.14 })
         gsap.fromTo('.ways__big', { autoAlpha: 1 }, { autoAlpha: 0.22, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: '30% top', scrub: true } })
       })
       return () => mm.revert()

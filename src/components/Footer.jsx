@@ -90,7 +90,6 @@ export default function Footer() {
   return (
     <footer className={`sf ${inView ? 'is-in' : ''}`} ref={root}>
       <div className="sf__deco" aria-hidden="true" />
-      <div className="sf__silk" aria-hidden="true" />
 
       <div className="sf__inner">
         <div className="sf-top">

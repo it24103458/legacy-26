@@ -3,6 +3,7 @@
 .adm,
 .adm-login {
   min-height: 100vh;
+  min-height: 100svh;
   background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(24, 33, 93, 0.7), transparent 70%), var(--night);
   color: var(--ink);
 }
@@ -124,7 +125,7 @@
   border-radius: 2px;
   background: rgba(4, 5, 15, 0.55);
   color: var(--ink);
-  font: 15px var(--f-sans);
+  font: 16px var(--f-sans);
 }
 .adm-login__card input:focus,
 .adm-filter input:focus,
@@ -218,7 +219,7 @@
 /* chart cards */
 .adm-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 12px;
   padding: 12px clamp(16px, 3vw, 40px) 0;
 }
@@ -332,7 +333,7 @@
 .adm-filter input,
 .adm-filter select {
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 16px;
 }
 .adm-filter select option {
   background: var(--night);
@@ -535,6 +536,6 @@
     font-size: 24px;
   }
   .adm-daily__d {
-    font-size: 8px;
+    font-size: 9.5px;
   }
 }

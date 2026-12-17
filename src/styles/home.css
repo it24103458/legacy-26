@@ -403,7 +403,7 @@ html.is-loading .ih-pop {
   }
   .ih__kicker,
   .ih__more {
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -43,12 +43,24 @@ export function SplitWords({ text, className = '' }) {
 }
 
 /** Elegant frame used wherever a current team member's photo will go. */
-export function PortraitFrame({ person, index = 0 }) {
+/** A 360px copy of each team portrait (public/people/sm/), so phones don't download the full 720px photo. */
+const smallPhoto = (src) => (/^\/people\/[^/]+\.webp$/.test(src) && !/-round\.webp$/.test(src) ? src.replace('/people/', '/people/sm/') : null)
+
+export function PortraitFrame({ person, index = 0, large = false }) {
   const has = person && person.photo
   return (
     <div className={`portrait ${has ? '' : 'portrait--empty'}`}>
       {has ? (
-        <img src={asset(person.photo)} alt={person.name} loading="lazy" />
+        <img
+          src={asset(person.photo)}
+          srcSet={smallPhoto(person.photo) ? `${asset(smallPhoto(person.photo))} 360w, ${asset(person.photo)} 720w` : undefined}
+          sizes={large ? '(max-width: 600px) 75vw, (max-width: 1080px) 40vw, 28vw' : '(max-width: 600px) 46vw, (max-width: 1080px) 30vw, 22vw'}
+          alt={person.name}
+          loading="lazy"
+          decoding="async"
+          // a newly added photo may not have its small copy yet: fall back to the full photo
+          onError={(e) => e.currentTarget.srcset && e.currentTarget.removeAttribute('srcset')}
+        />
       ) : (
         <div className="portrait__ph" aria-label="Photo coming soon">
           <span className="portrait__corner portrait__corner--tl" />

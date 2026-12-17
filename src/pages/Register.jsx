@@ -92,7 +92,7 @@ function PhotoField({ field, files, onChange, error }) {
   }
 
   return (
-    <div className={`ph-field ${error || local ? 'has-error' : ''}`}>
+    <div className={`ph-field ${error || local ? 'has-error' : ''}`} id={`f-${field.name}`}>
       {files.length > 0 && (
         <ul className="ph-field__list">
           {files.map((f, i) => (
@@ -321,7 +321,8 @@ export default function Register() {
     if (Object.keys(errors).length) {
       setTouched(Object.fromEntries(visible.map((f) => [f.name, true])))
       const first = visible.find((f) => errors[f.name])
-      scrollToEl(`#f-${first.name}`, -160)
+      // choice and photo fields have no input with that id: fall back to their label, so the error is always shown
+      scrollToEl(document.getElementById(`f-${first.name}`) || document.getElementById(`f-${first.name}-l`), -160)
       setTimeout(() => document.getElementById(`f-${first.name}`)?.focus?.({ preventScroll: true }), 600)
       return
     }

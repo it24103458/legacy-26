@@ -22,7 +22,7 @@ function Member({ m, i }) {
   const [first, ...rest] = (m.name || '').split(' ')
   return (
     <Reveal as="article" className={`mem ${i % 2 ? 'mem--low' : ''}`} delay={(i % 2) * 120}>
-      <PortraitFrame person={m} index={i} />
+      <PortraitFrame person={m} index={i} large={i === 0} />
       <h3 className="mem__name">
         {m.name ? (
           <>
@@ -125,7 +125,7 @@ export default function People() {
       ))}
 
       <section className="page-end">
-        <img src={asset('/brand/legacy-logo2.webp')} alt="" />
+        <img src={asset('/brand/legacy-logo2.webp')} alt="" loading="lazy" decoding="async" />
         <Reveal as="h2">
           Some names go on a programme. <em>Others stay in our hearts.</em>
         </Reveal>

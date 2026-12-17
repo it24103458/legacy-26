@@ -40,7 +40,7 @@
 }
 .reg-info dt {
   margin-bottom: 6px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -62,7 +62,7 @@
 .reg-info__more {
   display: block;
   margin-bottom: 12px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -352,8 +352,10 @@
   font-weight: 700;
   transition: background 0.3s, color 0.3s, border-color 0.3s;
 }
-.f-choice:hover span {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .f-choice:hover span {
+    border-color: var(--ink);
+  }
 }
 .f-choice.is-on span {
   background: var(--navy);
@@ -397,8 +399,8 @@
   content: '';
   width: 6px;
   height: 11px;
-  border-right: 2px solid var(--night);
-  border-bottom: 2px solid var(--night);
+  border-right: 2px solid var(--gold-hi);
+  border-bottom: 2px solid var(--gold-hi);
   rotate: 45deg;
   translate: 0 -1px;
 }
@@ -418,10 +420,15 @@
   text-align: center;
   transition: border-color 0.3s, background 0.3s;
 }
-.ph-drop:hover,
 .ph-drop.is-drag {
   border-color: var(--gold);
   background: #141b4e;
+}
+@media (hover: hover) {
+  .ph-drop:hover {
+    border-color: var(--gold);
+    background: #141b4e;
+  }
 }
 .ph-field.has-error .ph-drop {
   border-color: #e48a7c;
@@ -485,7 +492,7 @@
 .ph-field__item button {
   border: 0;
   background: none;
-  padding: 8px 10px;
+  padding: 14px 12px;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -661,7 +668,7 @@
   margin-bottom: 14px;
 }
 .ticket__stub small {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.2em;
   text-transform: uppercase;

@@ -23,6 +23,8 @@ export default function ChapterRail() {
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
+    // the rail is only shown on wide screens: phones and tablets skip its scroll tracking altogether
+    if (window.matchMedia('(max-width: 1080px)').matches) return
     const triggers = []
     // wait a frame so every section (and its pinned spacing) is laid out
     const id = requestAnimationFrame(() => {

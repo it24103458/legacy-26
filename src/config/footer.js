@@ -45,7 +45,7 @@ export const footer = {
   showWord: false,
 
   logos: {
-    legacy: { src: '/brand/legacy-logo.webp', width: 900, height: 1133, to: '/', label: 'Legacy ’26 home' },
+    legacy: { src: '/brand/legacy-logo-sm.webp', width: 159, height: 200, to: '/', label: 'Legacy ’26 home' },
     entity: { src: '/brand/aiesec-sliit-white.png', width: 1200, height: 354, href: site.links.mainSite, label: 'AIESEC in SLIIT' },
     aiesec: { src: '/brand/aiesec-blue.png', width: 1198, height: 171, href: 'https://aiesec.org', label: 'AIESEC' },
   },

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { asset } from '../lib/asset.js'
+import { lockScroll } from '../lib/scroll.js'
 import {
   downloadCsv,
   driveId,
@@ -183,7 +184,11 @@ function Drawer({ row, k, headers, onClose }) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    lockScroll(true) // the page behind stays still while the drawer is open (also on phones)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      lockScroll(false)
+    }
   }, [onClose])
   const known = formFields.map((f) => f.name)
   const extra = headers.filter((h) => !known.includes(h) && !['Submitted at', 'Confirmation code', 'userAgent'].includes(h))

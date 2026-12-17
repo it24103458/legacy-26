@@ -60,6 +60,9 @@ Put files in `public/people/` and fill in a member, e.g.
 
 Anyone without a `photo` keeps the gold placeholder frame.
 
+Phones load a smaller copy of each portrait from `public/people/sm/` (same file name, 360 px wide). When you add a
+new photo, also save a 360 px wide copy there; until you do, phones simply load the full-size photo.
+
 ### Photo archive
 
 Photos come from the `../Pictures` folder (your originals are never changed). After adding photos there:

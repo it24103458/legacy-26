@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useGSAP } from '@gsap/react'
-import { gsap, scrollToEl } from '../lib/scroll.js'
+import { gsap, ScrollTrigger, scrollToEl } from '../lib/scroll.js'
 import { memories } from '../lib/memories.js'
 import { site } from '../config/site.js'
 import { asset } from '../lib/asset.js'
@@ -65,7 +65,22 @@ export default function Hero() {
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const tracks = gsap.utils.toArray('.ih__track')
         const mid = Math.floor(tracks.length / 2)
-        const st = { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.6 }
+        // ends when the sticky stage lets go (on iPhones the stage is taller than the window while the toolbar shows)
+        const stage = root.current.querySelector('.ih__stage')
+        const st = { trigger: root.current, start: 'top top', end: () => `bottom top+=${stage.offsetHeight}`, scrub: 0.6, invalidateOnRefresh: true }
+
+        // the beams and drifting dust stop animating once the hero is off screen
+        const offscreen = ScrollTrigger.create({
+          trigger: root.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          onToggle: (self) => root.current?.classList.toggle('is-off', !self.isActive),
+        })
+
+        // phones: start fetching the film once the loader has finished, so it is ready when the card opens
+        const warm = () => window.matchMedia('(hover: none)').matches && video.current?.load()
+        if (document.documentElement.classList.contains('is-loading')) window.addEventListener('legacy:loaded', warm, { once: true })
+        else warm()
 
         tracks.forEach((t, i) => {
           const dir = i % 2 === 0 ? -1 : 1
@@ -101,6 +116,11 @@ export default function Hero() {
 
         let played = false
         let progress = 0
+        let stall = 0
+        const showStill = () => {
+          const v = video.current
+          if (v && v.poster.indexOf('legacy-film-last') < 0) v.poster = asset('/brand/legacy-film-last.webp')
+        }
         let closed = false // the closing line is showing
         const CLOSE_AT = 0.55
 
@@ -160,6 +180,7 @@ export default function Hero() {
           closed = on
           const v = video.current
           // arriving before the film has finished (fast scrolling): jump to the finished logo first
+          if (on && v && !v.duration) showStill()
           if (on && v && v.duration && v.currentTime < v.duration - 0.4) {
             v.currentTime = v.duration - 0.05
             v.pause()
@@ -178,7 +199,11 @@ export default function Hero() {
               if (self.progress > 0.26 && !played) {
                 played = true
                 v.currentTime = 0
-                v.play().catch(() => {})
+                // iPhones in Low Power Mode, and some browsers, refuse to play the film (or it stalls on mobile data):
+                // then the film's poster becomes its finished frame, so the logo still shows instead of empty navy
+                clearTimeout(stall)
+                stall = setTimeout(() => v.paused || v.readyState < 3 ? showStill() : null, 2500)
+                v.play().catch(showStill)
               } else if (self.progress < 0.14 && played) {
                 played = false
                 v.pause()
@@ -206,6 +231,9 @@ export default function Hero() {
           v0?.removeEventListener('ended', updatePop)
           window.removeEventListener('resize', updatePop)
           window.removeEventListener('resize', alignMid)
+          clearTimeout(stall)
+          offscreen.kill()
+          window.removeEventListener('legacy:loaded', warm)
           closing.kill()
           pop.current?.classList.remove('is-up')
           root.current?.classList.remove('is-pop')
@@ -248,6 +276,7 @@ export default function Hero() {
               ref={video}
               className="ih__film"
               src={asset('/brand/legacy-logo-reveal.mp4')}
+              poster={asset('/brand/legacy-film-first.webp')}
               muted
               playsInline
               preload="auto"

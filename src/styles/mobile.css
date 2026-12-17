@@ -34,7 +34,7 @@ label {
     font-size: 11px;
   }
   .mem__role {
-    font-size: 10.5px;
+    font-size: 11px;
     letter-spacing: 0.12em;
   }
   .cd__u small {
@@ -88,5 +88,196 @@ label {
   .mz__n {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ═══════════════ SMOOTHER SCROLLING ON PHONES & TABLETS ═══════════════
+   iPhones paint the page in tiles while you flick through it. Full-screen blend modes, background blurs and
+   blurred fades make each tile expensive, so during a fast scroll iOS would show plain navy where content
+   should be. On touch screens those effects are replaced by flat equivalents that look almost the same. */
+@media (hover: none), (max-width: 1080px) {
+  /* the film grain over the whole page is blended into every frame: leave it to desktops */
+  .grain {
+    display: none;
+  }
+}
+@media (hover: none) {
+  /* glass header, sound button and Celebrate cards: solid tints instead of live background blur */
+  .hd::after {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(7, 10, 36, 0.95);
+  }
+  .snd__bars {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(7, 10, 36, 0.92);
+  }
+  .cel__copy {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(10, 15, 51, 0.86);
+  }
+  .cel__giant {
+    will-change: auto;
+  }
+
+  /* scroll reveals rise and fade, without the soft-focus blur */
+  .rv {
+    filter: none;
+    transition-property: opacity, transform;
+  }
+  .rv-load,
+  .reg-info,
+  .reg__card,
+  .reg__soon,
+  .ph-field__item {
+    animation-name: rvRise;
+  }
+
+  /* loader: no glow filters on the moving roads and photos */
+  .lg__road,
+  .lg__rider,
+  .lg__ring-fill {
+    filter: none;
+  }
+
+  /* lightbox: swiping moves the photos, never the page behind */
+  .lb {
+    touch-action: pan-y pinch-zoom;
+    overscroll-behavior: contain;
+  }
+  .adm-drawer__panel,
+  .ms {
+    overscroll-behavior: contain;
+  }
+}
+@keyframes rvRise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+/* ═══════════════ PHONE LAYOUT FIXES ═══════════════ */
+@media (max-width: 760px) {
+  /* menu sheet follows the visible screen as the iOS toolbar comes and goes */
+  .ms {
+    height: 100dvh;
+  }
+  /* the menu button keeps a full-size touch area when its "Menu" word is hidden */
+  .hd__menu {
+    min-width: 44px;
+  }
+}
+@media (max-width: 600px) {
+  /* less empty space above the first heading of the inner pages */
+  .page-hero {
+    padding-top: calc(92px + 4vh);
+  }
+  /* Memories: two photo columns on phones instead of one very long column */
+  .masonry {
+    columns: 2;
+    column-gap: 6px;
+  }
+  .mz {
+    margin-bottom: 6px;
+  }
+}
+@media (max-width: 420px) {
+  .reg-info dl {
+    grid-template-columns: 1fr;
+  }
+  .ph-field__item {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ph-field__item img {
+    width: 56px;
+    height: 68px;
+  }
+  .ph-field__item button {
+    margin-left: auto;
+  }
+}
+@media (max-width: 380px) {
+  .mem__name {
+    font-size: min(17px, 4.6vw);
+  }
+}
+
+/* bigger touch targets where a finger, not a mouse, is pointing */
+@media (pointer: coarse) {
+  .mem__social a {
+    width: 44px;
+    height: 44px;
+  }
+  .lb__close {
+    min-height: 44px;
+  }
+  .adm-btn,
+  .adm-drawer__x {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* anchor jumps land below the fixed header */
+.team,
+#reg,
+.f {
+  scroll-margin-top: 100px;
+}
+
+/* ═══════════════ HOME ON PHONES ═══════════════ */
+/* the hero's light beams and drifting dust rest once the hero has scrolled away */
+.ih.is-off .ih__beams,
+.ih.is-off .ih__dust {
+  animation-play-state: paused;
+}
+@media (hover: none) {
+  /* the photo wall moves as one picture; no separate GPU layer for each of its tiles */
+  .story__ph img {
+    will-change: auto;
+  }
+  /* the film needs no extra colour filter on phones (it already blends into the stage) */
+  .ih__film {
+    filter: none;
+  }
+}
+/* Items sitting at the foot of a full-screen stage stay above Safari's bottom toolbar
+   (a 100vh stage is taller than the visible window while the toolbar shows) */
+@supports (height: 100svh) {
+  .ways__count {
+    bottom: calc(4vh + 100lvh - 100svh);
+  }
+  .ih__hint {
+    bottom: calc(3vh + 100lvh - 100svh);
+  }
+  .ih__open-foot {
+    bottom: calc(9vh + 100lvh - 100svh);
+  }
+}
+@media (max-width: 600px) {
+  /* What we celebrate: tighter spacing so a phone screen never shows a long empty stretch,
+     and the giant words drawn a little brighter so they read behind the cards */
+  .cel {
+    padding: 12vh 0 6vh;
+  }
+  .cel__intro {
+    padding-bottom: 6vh;
+  }
+  .cel__t {
+    font-size: min(44px, 11vw);
+  }
+  .cel__row {
+    min-height: 0;
+    padding: 10vh var(--gutter);
+  }
+  .cel__giant {
+    -webkit-text-stroke-color: rgba(212, 175, 55, 0.7);
+  }
+  .cel__copy {
+    padding: 32px 22px;
   }
 }

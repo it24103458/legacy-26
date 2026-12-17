@@ -34,7 +34,7 @@ export default function Awards() {
         <div className="aw-hero__photos" aria-hidden="true">
           {photos.map((p, i) => (
             <figure key={p.id} style={{ '--i': i }}>
-              <img src={p.thumb} alt="" />
+              <img src={p.thumb} alt="" decoding="async" />
             </figure>
           ))}
         </div>
@@ -98,7 +98,7 @@ export default function Awards() {
       )}
 
       <section className="page-end page-end--navy">
-        <img src={asset('/brand/legacy-logo2.webp')} alt="" />
+        <img src={asset('/brand/legacy-logo2.webp')} alt="" loading="lazy" decoding="async" />
         <Reveal as="h2">
           An award can honour a moment. <em>A legacy honours the journey.</em>
         </Reveal>
