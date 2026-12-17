@@ -3,6 +3,7 @@ import { pick } from '../lib/memories.js'
 import { Reveal, SplitWords } from '../components/ui.jsx'
 import { TLink } from '../components/Transition.jsx'
 import { asset } from '../lib/asset.js'
+import { registerLabel } from '../lib/registration.js'
 
 const STEPS = [
   ['Reflect', 'Think about the work, the growth and the people that made your term what it was.'],
@@ -104,7 +105,7 @@ export default function Awards() {
         <div className="page-end__row">
           <ApplyButton />
           <TLink to="/register" className="btn btn--ghost">
-            Register to attend <span aria-hidden="true">↗</span>
+            {registerLabel('Register to attend')} <span aria-hidden="true">↗</span>
           </TLink>
         </div>
       </section>

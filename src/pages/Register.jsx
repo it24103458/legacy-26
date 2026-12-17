@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { registrationForm as form } from '../config/registration.js'
 import { site } from '../config/site.js'
-import { compressImage, makeCode, submitRegistration } from '../lib/registration.js'
+import { compressImage, makeCode, regSoon, regStatus, submitRegistration } from '../lib/registration.js'
 import { SplitWords, eventDateText } from '../components/ui.jsx'
 import { TLink } from '../components/Transition.jsx'
 import { AwardsLink } from '../components/Nav.jsx'
@@ -378,7 +378,7 @@ export default function Register() {
       </section>
 
       <section className="reg" id="reg">
-        {!site.registration.open ? (
+        {regStatus() === 'closed' ? (
           <div className="reg__closed">
             <h2>Registrations are closed</h2>
             <p>{site.registration.closedMessage}</p>
@@ -428,6 +428,19 @@ export default function Register() {
               )}
             </aside>
           )}
+          {regSoon() ? (
+            <div className="reg__soon">
+              <img src={asset('/brand/legacy-logo2.webp')} alt="" />
+              <p className="kicker">Registration</p>
+              <h2>
+                Opening <em>soon</em>
+              </h2>
+              <p>{site.registration.soonMessage}</p>
+              <a className="btn btn--gold" href={site.links.instagram} target="_blank" rel="noopener noreferrer">
+                Follow @lc_sliit <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          ) : (
           <form className="reg__card" onSubmit={onSubmit} noValidate>
             <div className="reg__progress" aria-hidden="true">
               <i style={{ transform: `scaleX(${progress})` }} />
@@ -499,6 +512,7 @@ export default function Register() {
               <p>Your details and photos are stored privately by the Legacy ’26 organizing committee.</p>
             </div>
           </form>
+          )}
           </>
         )}
       </section>

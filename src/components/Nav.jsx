@@ -4,13 +4,14 @@ import { TLink } from './Transition.jsx'
 import { site } from '../config/site.js'
 import { lockScroll } from '../lib/scroll.js'
 import { asset } from '../lib/asset.js'
+import { regSoon, registerLabel } from '../lib/registration.js'
 
 export const NAV_ITEMS = [
   { to: '/', label: 'The Story', k: 'I', note: 'What Legacy celebrates' },
   { to: '/people', label: 'The People', k: 'II', note: 'Executive Board & OC' },
   { to: '/memories', label: 'Memories', k: 'III', note: 'Relive Legacy ’25' },
   { to: '/awards', label: 'Awards', k: 'IV', note: 'Apply to be recognised' },
-  { to: '/register', label: 'Register', k: 'V', note: 'Reserve your place' },
+  { to: '/register', label: 'Register', k: 'V', note: registerLabel('Reserve your place', 'Opening soon') },
 ]
 
 /** Opens the Google Form when it’s configured, otherwise goes to the Awards page. */
@@ -98,8 +99,15 @@ export default function Nav() {
               <span className="nav__dot" aria-hidden="true" />
               Apply for awards
             </AwardsLink>
-            <TLink to="/register" className="hd__cta">
-              <span>Register</span>
+            <TLink to="/register" className={`hd__cta ${regSoon() ? 'hd__cta--soon' : ''}`}>
+              {regSoon() ? (
+                <span>
+                  Opening <br className="hd__br" />
+                  soon
+                </span>
+              ) : (
+                <span>Register</span>
+              )}
             </TLink>
           </div>
         </div>

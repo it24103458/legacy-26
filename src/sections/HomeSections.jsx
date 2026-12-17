@@ -9,6 +9,7 @@ import { people } from '../config/people.js'
 import { site } from '../config/site.js'
 import { asset } from '../lib/asset.js'
 import { focalOf } from '../data/focal.js'
+import { registerLabel } from '../lib/registration.js'
 
 const motionOK = '(prefers-reduced-motion: no-preference)'
 
@@ -94,7 +95,10 @@ export function Creed() {
 /* ── Story: the statement inside a dense wall of Legacy ’25 photos ──
    A CSS grid of mixed-size tiles fills the section; the text has its own reserved area in the middle
    (plain navy, nothing behind the words). Extra tiles that don't fit are simply clipped at the bottom. */
-const WALL = Array.from({ length: memories.length }, (_, k) => memories[(k * 7 + 3) % memories.length]).slice(0, 60)
+// the photo wall is framed photo by photo (data/focal.js), so it keeps to the original 86 photos;
+// photos added to the archive later appear in the Memories gallery without reshuffling the wall
+const WALL_SOURCE = memories.filter((m) => m.id <= 86)
+const WALL = Array.from({ length: WALL_SOURCE.length }, (_, k) => WALL_SOURCE[(k * 7 + 3) % WALL_SOURCE.length]).slice(0, 60)
 const wallShape = (p, i) => {
   if (i % 7 === 0) return 'big' // 2 × 2
   if (p.h > p.w && i % 3 === 0) return 'tall' // 1 × 2
@@ -160,7 +164,7 @@ export function Story() {
 
 /* ── Ways: pinned card carousel (like “Four ways to go global”) ── */
 const WAYS = [
-  { key: 'Attend', sub: 'The celebration', title: ['Register', 'to attend'], to: '/register', tone: 'navy', photo: pick(53)[0], visit: 'Reserve a seat' },
+  { key: 'Attend', sub: 'The celebration', title: ['Register', 'to attend'], to: '/register', tone: 'navy', photo: pick(53)[0], visit: registerLabel('Reserve a seat', 'Opening soon') },
   { key: 'Apply', sub: 'The recognition', title: ['Apply for', 'an award'], awards: true, tone: 'gold', photo: pick(12)[0], visit: 'Open the form' },
   { key: 'Meet', sub: 'The hands behind it', title: ['Meet the', 'people'], to: '/people', tone: 'bronze', photo: pick(2)[0], visit: 'See the team' },
   { key: 'Relive', sub: 'The memories', title: ['Relive', 'Legacy ’25'], to: '/memories', tone: 'ink', photo: pick(57)[0], visit: 'Open the archive' },
@@ -438,7 +442,7 @@ export function Invitation() {
             </h3>
             <p>Be in the room when the stories are celebrated, the memories return and the next chapter begins.</p>
             <TLink to="/register" className="btn btn--gold">
-              Register to attend <span aria-hidden="true">↗</span>
+              {registerLabel('Register to attend')} <span aria-hidden="true">↗</span>
             </TLink>
           </Reveal>
           <Reveal className="inv__card inv__card--gold" delay={120}>

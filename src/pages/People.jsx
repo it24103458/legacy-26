@@ -2,6 +2,7 @@ import { people } from '../config/people.js'
 import { Reveal, PortraitFrame, SplitWords } from '../components/ui.jsx'
 import { TLink } from '../components/Transition.jsx'
 import { asset } from '../lib/asset.js'
+import { registerLabel } from '../lib/registration.js'
 
 /* LinkedIn and Instagram app icons (the coloured tile is the link's background, see .soc) */
 const LinkedInIcon = () => (
@@ -129,7 +130,7 @@ export default function People() {
           Some names go on a programme. <em>Others stay in our hearts.</em>
         </Reveal>
         <TLink to="/register" className="btn btn--gold">
-          Be part of Legacy ’26 <span aria-hidden="true">↗</span>
+          {registerLabel('Be part of Legacy ’26')} <span aria-hidden="true">↗</span>
         </TLink>
       </section>
     </>

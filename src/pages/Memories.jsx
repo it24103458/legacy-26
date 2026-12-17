@@ -3,6 +3,7 @@ import { memories } from '../lib/memories.js'
 import { Lightbox, SplitWords } from '../components/ui.jsx'
 import { TLink } from '../components/Transition.jsx'
 import { asset } from '../lib/asset.js'
+import { registerLabel } from '../lib/registration.js'
 
 export default function Memories() {
   const [open, setOpen] = useState(null)
@@ -50,7 +51,7 @@ export default function Memories() {
           Last year, they were in these photos. <em>This year, it could be you.</em>
         </h2>
         <TLink to="/register" className="btn btn--gold">
-          Reserve your place <span aria-hidden="true">↗</span>
+          {registerLabel('Reserve your place')} <span aria-hidden="true">↗</span>
         </TLink>
       </section>
 

@@ -91,7 +91,10 @@ visitor’s own browser — set this up before sharing the link.
 If you edit the script later: **Deploy → Manage deployments → ✏️ → Version: New version → Deploy** (the URL stays
 the same). Photos stay private to the account that owns the script; share the folder only with the OC.
 
-To close registrations, set `registration.open: false` in `site.js`. To show the delegates’ WhatsApp group on the
+Registration has three states, set with `registration.status` in `site.js`:
+`'soon'` (every Register button says it is opening soon and the page shows the event details instead of the form),
+`'open'` (the form is live) and `'closed'` (the page shows `closedMessage`). The form, the Sheet and `/admin` keep
+working in every state, so switching to `'open'` is all it takes on launch day. To show the delegates’ WhatsApp group on the
 confirmation ticket, paste its invite link into `registration.whatsappGroup`.
 
 ## Delegates dashboard (`/admin`)

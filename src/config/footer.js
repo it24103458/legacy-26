@@ -5,17 +5,18 @@
    ───────────────────────────────────────────────────────────── */
 
 import { site } from './site.js'
+import { registerLabel } from '../lib/registration.js'
 
 export const footer = {
   kicker: 'Ready when you are',
   big: { bold: 'Be there', light: 'on the night' },
-  cta: { label: 'Register now', to: '/register' },
+  cta: { label: registerLabel('Register now'), to: '/register' },
 
   columns: [
     {
       title: 'The night',
       links: [
-        { label: 'Register to attend', to: '/register' },
+        { label: registerLabel('Register to attend'), to: '/register' },
         { label: 'Apply for an award', awards: true },
         { label: 'About the awards', to: '/awards' },
       ],

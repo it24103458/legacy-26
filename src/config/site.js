@@ -39,8 +39,13 @@ export const site = {
     endpoint: 'https://script.google.com/macros/s/AKfycbwuapyA4nXw5ngmJPA_JdEd73i0p6HuYJ7HMQfno_U9W0MfvzupP-XY39dQjOD_7iMK/exec',
     // Delegates’ WhatsApp group invite link, shown on the confirmation ticket. Leave empty to hide.
     whatsappGroup: '',
-    // Set to false to close registrations. The page will show `closedMessage` instead of the form.
-    open: true,
+    // 'soon'   → every Register button says registration is opening soon, and the registration page shows the
+    //            event details and contacts instead of the form (the form, Sheet and /admin dashboard stay ready)
+    // 'open'   → the registration form is live
+    // 'closed' → the page shows `closedMessage` instead of the form
+    status: 'soon',
+    soonMessage:
+      'We’re putting the finishing touches on Legacy ’26. Registration will open right here very soon, so keep an eye on our Instagram for the announcement.',
     closedMessage: 'Registrations for Legacy ’26 are now closed. Thank you for the overwhelming response.',
   },
 }

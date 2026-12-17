@@ -1,5 +1,11 @@
 import { site } from '../config/site.js'
 
+/** 'soon' | 'open' | 'closed' (see site.js → registration.status) */
+export const regStatus = () => site.registration.status || (site.registration.open === false ? 'closed' : 'open')
+export const regSoon = () => regStatus() === 'soon'
+/** The label for a Register button: the normal one, or the “opening soon” one while registration isn’t open yet. */
+export const registerLabel = (label, soon = 'Registration opening soon') => (regSoon() ? soon : label)
+
 /** Resize + re-encode a photo in the browser so uploads stay small and fast. */
 export async function compressImage(file, { maxSide = 1600, quality = 0.85 } = {}) {
   const url = URL.createObjectURL(file)

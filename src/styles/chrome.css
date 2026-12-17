@@ -684,6 +684,22 @@ html.is-loading .hd {
     margin-right: -0.18em;
   }
 }
+/* “Opening soon” stacks on two lines on phones so it clears the crest */
+.hd__br {
+  display: none;
+}
+@media (max-width: 560px) {
+  .hd__cta--soon {
+    padding: 0 12px;
+    font-size: 10px;
+    line-height: 1.15;
+    letter-spacing: 0.16em;
+    text-align: center;
+  }
+  .hd__cta--soon .hd__br {
+    display: inline;
+  }
+}
 @media (max-width: 400px) {
   .hd__menu-t {
     display: none;
