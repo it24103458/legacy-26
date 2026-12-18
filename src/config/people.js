@@ -32,6 +32,12 @@ const OC_GROUPS = [
     ],
   },
   {
+    title: 'Finance',
+    members: [
+      { name: 'Amandi Weerakoon', role: 'OC Vice President', portfolio: 'Finance', photo: '/people/oc-amandi.webp' },
+    ],
+  },
+  {
     title: 'Marketing',
     members: [
       { name: 'Januth Chathumina', role: 'OC Vice President', portfolio: 'Marketing', photo: '/people/oc-januth.webp' },
@@ -74,12 +80,6 @@ const OC_GROUPS = [
       { name: 'Vidun Jayathilake', role: 'OC Vice President', portfolio: 'Logistics', photo: '/people/oc-vidun.webp' },
       { name: 'Viraj Sampath', role: 'OC Vice President', portfolio: 'Logistics', photo: '/people/oc-viraj.webp' },
       { name: 'Kavithaki Dinadi', role: 'OC Vice President', portfolio: 'Logistics', photo: '/people/oc-kavithaki.webp' },
-    ],
-  },
-  {
-    title: 'Finance',
-    members: [
-      { name: 'Amandi Weerakoon', role: 'OC Vice President', portfolio: 'Finance', photo: '/people/oc-amandi.webp' },
     ],
   },
 ]
