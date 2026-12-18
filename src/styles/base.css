@@ -43,8 +43,11 @@ html {
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
 }
-html.is-loading,
-html.is-locked {
+/* Scroll lock (loading screen, menu, photo viewer). It must sit on <body>, never on <html>: with overflow on <html>,
+   <body> (overflow-x: hidden below) becomes a scroll box of its own, and iPhones then keep the pinned home sections
+   (position: sticky) attached to it after the lock is lifted, so they slide away and leave empty navy gaps. */
+html.is-loading body,
+html.is-locked body {
   overflow: hidden;
 }
 html.lenis,
